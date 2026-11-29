@@ -1,0 +1,10 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "script",
+  "author": "mhd",
+  "description": {
+    "": "Import the MHD disc STEP, apply part looks, save 4K views"
+  },
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

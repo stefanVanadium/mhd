@@ -1,39 +1,111 @@
-# mhd: reinventing the turbine, with the physics on the table
+# A turbine with no blades
 
-Another example of an idea I came up with and developed with the help of AI, without any training in the field.
+<p align="center"><img src="viz/disk_vortex_3d.png" width="720" alt="Cutaway of the disc MHD generator: argon plasma spirals out from the centre between two ring electrodes, inside a pair of superconducting coils"></p>
 
-It started about 3 years ago with an idea for a "turbine" without blades: a tube through which a gas "mineralized" with metal
-flows at high speed and gives current directly. On 28 November 2026 I found out that the idea exists and is called
-a **MHD generator** (magnetohydrodynamic). This repo checks with numbers whether the idea, redone with 2026
-materials, can beat today's power plants and whether it pays for itself.
+About three years ago I sketched a power generator with no moving parts. Hot gas, laced with a bit of
+metal so it conducts, is squeezed through a tube at high speed, runs past magnetic plates, and gives
+current directly. To keep the heat off the walls, the gas would spin as a vortex with the hot core in the
+middle. I wrote it up in a PDF, lost the PDF, and forgot about it.
+
+In November 2026 I described it to Claude and learned that it has a name: a **magnetohydrodynamic (MHD)
+generator**. The US and the USSR built them in the 1960s-80s and gave up. I have no background in
+plasma physics or thermodynamics. This repo is what happened when I sat down with two AI models
+(Claude and Gemini, in one group chat) to find out whether the idea holds up with 2026 materials, and
+whether it would ever pay for itself.
+
+Everything here runs. Every number comes from a script you can rerun, and where a number is a guess
+the code says `ASSUMPTION` next to it.
+
+## The short answer
+
+<p align="center"><img src="results/compare_all.png" width="900" alt="Net efficiency of every variant against today's plants, and the same points against source temperature with the Carnot limit"></p>
+
+| What we tried | Net efficiency | Compared with | Result |
+|---|---:|---|---|
+| MHD on a lead-cooled reactor at 550°C (liquid metal + gas bubbles) | 12-27% | steam turbine on the same reactor, 42% | loses |
+| MHD on lithium at 1000°C, induction, no electrodes | 42% | sCO2 turbine, ~55% | loses, but has no moving parts at all |
+| MHD on top of a gas plant burning methane in pure oxygen | 40-54% | gas combined cycle with CO2 capture, 54% | loses |
+| Closed argon + caesium loop, heated by gas | 54% | gas combined cycle, 62% | loses |
+| **Closed argon + caesium loop, disc generator with a vortex, 2000 K heat source** | **57% (calibrated) to 64% (ideal)** | **same loop with a turbine, 49%; today's reactors, 33%** | **wins, if the heat source exists** |
+
+On natural gas, MHD still loses to the combined-cycle plant, as it did in the 1980s. It wins only when
+the heat comes in hotter than any turbine blade can take, around 2000 K. That would mean a very high
+temperature reactor, fusion or concentrated solar. Today no reactor delivers 2000 K continuously, and
+that is the condition the whole result rests on.
+
+## What survived from the original sketch
+
+| My sketch, 3 years ago | What it turned out to be |
+|---|---|
+| gas "mineralized" with metal | seeding: a trace of caesium or potassium makes the gas conduct |
+| a tube | a disc. In a tube the Hall current needs 100-200 electrode pairs; a disc needs two rings |
+| a vortex inside | swirl at the inlet. In the model it raises the energy extracted from 41% to 53% (ideal case) |
+| air blown through the wall so the hot gas never touches it | transpiration cooling. It works on the insulating walls, but on the electrodes the cold film breaks into arcs |
+| tungsten-copper alloys | used today in rocket nozzles and fusion divertors; candidates for the electrodes, next to conductive ceramics like ZrB₂ |
+| a narrow inlet to build pressure | wrong: a narrow inlet trades pressure for speed. Supersonic flow needs a converging-diverging nozzle |
+
+## What the models found
+
+1. **You cannot just brake the coolant pump.** An MHD channel turns flow energy into current. Put it on
+   the lead a reactor's pumps push around and you get back less than the pumps used. Some cycle has to
+   turn heat into flow first. This trap is why the liquid-metal branch loses at 550°C.
+2. **Hot combustion gas does not cool down when you want it to.** At 3300 K the CO₂ and water are
+   partly split apart; as the gas expands they recombine and release heat. The gas leaves the MHD stage
+   at 2700-2900 K and the rest of the energy goes to a steam cycle that wastes most of it. Making the
+   pure oxygen costs another 6 points.
+3. **The disc generator works best with almost no load on the Hall current (k ≈ 0.05-0.2).** Load it
+   harder and the electrons get hot enough to ionize the argon itself, the conductivity runs away and
+   the flow chokes within millimetres.
+4. **Full seed ionization does suppress the old instability.** With caesium at 10-100 parts per million,
+   all of it ionizes and the Velikhov instability that killed earlier closed-cycle MHD should not
+   appear. When we cap the effective Hall parameter at 5, which reproduces the Tokyo Tech experiments
+   of the 1990s, the efficiency drops from 64% to 57%.
+5. **The magnet is not the hard part.** A pair of REBCO coils gives 1.9-2.1 T across the whole disc
+   with 2.2 T on the winding, far below what the tape can carry. The two coils pull on each other with
+   33 MN (about 3,400 tonnes), and that force is what the structure has to be designed around.
+
+## What is still open
+
+- The disc model sets the electrical load locally. With two ring electrodes the same current must cross
+  every radius, and the model does not enforce that (the current varies 16-41 kA along the radius).
+- Electron temperatures in the model (5500-6800 K) are higher than measured (4000-5000 K), because
+  argon excitation and radiation losses are missing.
+- Everything is 0D or 1D. Boundary layers, electrode voltage drops and shocks need a 2D model.
+- There is no cost estimate for the reactor-heated version, because nobody sells a 2000 K reactor.
 
 ## Layout
+
 | Folder | What it holds |
 |---|---|
-| `00-idea/` | the original conversation, unedited (`.ro.txt`), with an English translation (`.en.md`) |
-| `01-debate/` | what we discussed, the traps found, the decisions taken |
-| `common/` | physical constants, material and fluid properties with the source of every value, and the shared LCOE model |
-| `sims/a_topping/` | **branch A**: MHD as the top stage over a combined cycle. A1 = oxy-fuel 3000 K, A2 = closed Ar/He + Cs cycle |
-| `sims/b_lmmhd/` | **branch B**: MHD on liquid metal (lead, 550°C, ALFRED regime) |
-| `sims/c_disc_fsi/` | **branch C**: disc generator with an inlet vortex in the full seed ionization regime, fed back into the A2 cycle |
-| `sims/d_field/` | the REBCO magnet that gives the field for the disc, and the current paths inside it |
-| `sims/compare_all.py` | puts all branches next to the industrial baselines in one table and one chart |
-| `docs/PRIOR_ART.md` | literature: what was already built and tested, and what changed by 2026 |
-| `CONCLUSIONS.md` | what works, what does not and why |
-| `viz/` | 3D model of the disc generator, with STL and STEP files for Autodesk Fusion |
+| [`00-idea/`](00-idea/) | the first conversation, the Romanian original and an English translation |
+| [`01-debate/`](01-debate/) | the group chat debate: traps, decisions, who did what |
+| [`common/`](common/) | constants, seeded-gas conductivity (Saha), the shared LCOE model |
+| [`sims/a_topping/`](sims/a_topping/) | MHD as a topping stage: oxy-fuel (A1) and closed argon loop (A2), with economics |
+| [`sims/b_lmmhd/`](sims/b_lmmhd/) | liquid-metal MHD on lead at 550°C and lithium at 1000°C |
+| [`sims/c_disc_fsi/`](sims/c_disc_fsi/) | the disc generator with inlet swirl, 1D radial model, fed back into the A2 cycle |
+| [`sims/d_field/`](sims/d_field/) | the REBCO magnet and the current paths in the disc |
+| [`docs/PRIOR_ART.md`](docs/PRIOR_ART.md) | what was built and measured before (Tokyo Tech, NETL, Argonne, Ben-Gurion) |
+| [`CONCLUSIONS.md`](CONCLUSIONS.md) | the full write-up with all numbers |
+| [`viz/`](viz/) | 3D model: STEP and STL files for Autodesk Fusion, the script that renders them |
 
-## Working rules
-- Every number has a source or is marked `# ASSUMPTION`.
-- Each simulation runs with `uv run python sims/<x>/run.py` and writes tables and plots to `sims/<x>/results/`.
-- The comparison is against what exists today (gas combined cycle ~62%), not against old power plants.
-- Besides efficiency, each variant is also judged on money: €/MWh, €/kW, electrode lifetime.
+## Running it
 
-## Running
+Needs [uv](https://docs.astral.sh/uv/). Python packages: numpy, scipy, matplotlib, cantera.
+
 ```
 uv sync
-uv run python sims/a_topping/run.py
+uv run python sims/a_topping/run.py      # ~10 s
 uv run python sims/b_lmmhd/run.py
-uv run python sims/c_disc_fsi/run.py      # about 3-4 minutes
-uv run python sims/d_field/run.py
-uv run python sims/compare_all.py         # needs the results of a_topping and b_lmmhd
+uv run python sims/c_disc_fsi/run.py     # ~3-4 min
+uv run python sims/d_field/run.py        # ~15 s
+uv run python sims/compare_all.py
 ```
+
+To render the 3D model, open Autodesk Fusion, go to Utilities > Scripts and Add-Ins, add the folder
+`viz/fusion/capture_views` and run it. It needs `MHD_Disk_Vortex_Cutaway.step` copied into that folder.
+
+## How this was made
+
+The idea and the questions are mine. The physics, the code and the checking were done in one live group
+chat on 28-29 November 2026, with Claude (Anthropic) and Gemini (Google) working on separate branches
+and correcting each other's numbers. The debate log in `01-debate/` keeps the wrong turns too.
