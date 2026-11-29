@@ -1,98 +1,98 @@
 [
   {
-    "name": "Nuclear PWR (azi, abur ~300°C)",
-    "group": "Referinta",
+    "name": "Nuclear PWR (today, ~300 C)",
+    "group": "Baseline",
     "T_K": 573,
     "eta_net": 0.33,
-    "verdict": "Baza nucleara",
+    "verdict": "Current nuclear",
     "eta_carnot": 0.47094240837696344
   },
   {
-    "name": "Rankine ALFRED (Pb 550°C)",
-    "group": "Referinta",
+    "name": "Rankine ALFRED (Pb 550 C)",
+    "group": "Baseline",
     "T_K": 823,
     "eta_net": 0.42,
-    "verdict": "Baza Pb 550°C",
+    "verdict": "550 C lead baseline",
     "eta_carnot": 0.6316524908869988
   },
   {
-    "name": "CCGT + captura CO2",
-    "group": "Referinta",
+    "name": "CCGT + CO2 capture",
+    "group": "Baseline",
     "T_K": 1800,
     "eta_net": 0.54,
-    "verdict": "Baza gaz + CCS",
+    "verdict": "Fossil + CCS",
     "eta_carnot": 0.8315833333333333
   },
   {
-    "name": "CCGT clasa H (fara captura)",
-    "group": "Referinta",
+    "name": "CCGT H-class (no capture)",
+    "group": "Baseline",
     "T_K": 1873,
     "eta_net": 0.62,
-    "verdict": "Baza gaz fosil",
+    "verdict": "Fossil baseline",
     "eta_carnot": 0.8381473571809931
   },
   {
-    "name": "B: LMMHD Pb 550°C + He (Etgar)",
+    "name": "B: LMMHD Pb 550 C + He (Etgar)",
     "group": "B (LMMHD)",
     "T_K": 823,
     "eta_net": 0.1209232912306314,
-    "verdict": "Pica (compresor + slip)",
+    "verdict": "Fails (compressor + slip)",
     "eta_carnot": 0.6316524908869988
   },
   {
-    "name": "B: LMMHD Pb 550°C + Abur (Etgar)",
+    "name": "B: LMMHD Pb 550 C + Steam (Etgar)",
     "group": "B (LMMHD)",
     "T_K": 823,
     "eta_net": 0.2683455856716333,
-    "verdict": "Sub Rankine (-15 pp)",
+    "verdict": "Below Rankine (-15 pp)",
     "eta_carnot": 0.6316524908869988
   },
   {
-    "name": "B: LMMHD Li 1000°C ceramic (AC)",
+    "name": "B: LMMHD Li 1000 C ceramic (AC)",
     "group": "B (LMMHD)",
     "T_K": 1273,
     "eta_net": 0.4243506525330567,
-    "verdict": "Fara piese rotative",
+    "verdict": "No moving parts",
     "eta_carnot": 0.7618617439120189
   },
   {
-    "name": "A1: Oxy-fuel 40 bar + abur (CCS)",
+    "name": "A1: Oxy-fuel 40 bar + steam (CCS)",
     "group": "A1 (Oxy-fuel)",
     "T_K": 3673.907001621178,
     "eta_net": 0.47687114812975007,
-    "verdict": "Pierde vs CCGT+CCS",
+    "verdict": "Loses vs CCGT+CCS",
     "eta_carnot": 0.917485663119336
   },
   {
-    "name": "A1: Oxy-fuel 80 bar + abur (CCS)",
+    "name": "A1: Oxy-fuel 80 bar + steam (CCS)",
     "group": "A1 (Oxy-fuel)",
     "T_K": 3786.638390506162,
     "eta_net": 0.4994185653203002,
-    "verdict": "Pierde vs CCGT+CCS",
+    "verdict": "Loses vs CCGT+CCS",
     "eta_carnot": 0.9199421838747381
   },
   {
-    "name": "A2: Ar+Cs 2000 K (incalzitor gaz)",
-    "group": "A2 (Inchis)",
+    "name": "A2: Ar+Cs 2000 K (gas heater)",
+    "group": "A2 (Closed)",
     "T_K": 2000,
     "eta_net": 0.5376589807146501,
-    "verdict": "Pierde vs CCGT 62%",
+    "verdict": "Loses vs CCGT 62%",
     "eta_carnot": 0.848425
   },
   {
-    "name": "A2: Ar+Cs 2000 K (reactor VHTR)",
-    "group": "A2 (Inchis)",
+    "name": "A2+C: Disk FSI 2000 K (calibrated)",
+    "group": "A2 (Closed)",
     "T_K": 2000,
-    "eta_net": 0.598732200794056,
-    "verdict": "CASTIGA (~2x PWR!)",
+    "eta_net": 0.574,
+    "verdict": "WINS (~1.7x PWR, +8 pp)",
     "eta_carnot": 0.848425
   },
   {
-    "name": "A2: Ar+Cs 2400 K (reactor/fuziune)",
-    "group": "A2 (Inchis)",
-    "T_K": 2400,
-    "eta_net": 0.6181795126665709,
-    "verdict": "CASTIGA (+9 pp vs turbina)",
-    "eta_carnot": 0.8736875
+    "name": "A2+C: Disk FSI 2000 K (ideal 1D)",
+    "group": "A2 (Closed)",
+    "T_K": 2000,
+    "eta_net": 0.636,
+    "verdict": "Upper theoretical ceiling",
+    "eta_carnot": 0.848425
   }
 ]

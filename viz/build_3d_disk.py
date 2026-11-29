@@ -223,12 +223,12 @@ def draw_static_hardware(ax) -> None:
         ax.plot(
             R_IN * np.cos(th_line), R_IN * np.sin(th_line),
             np.full_like(th_line, z_sign * float(h_channel(R_IN)) / 2.0),
-            color="#d94e28", lw=3.0, label="Catod W-Cu (r=0.5m)" if z_sign == 1 else None,
+            color="#d94e28", lw=3.0, label="W-Cu Cathode (r=0.5 m)" if z_sign == 1 else None,
         )
         ax.plot(
             R_OUT * np.cos(th_line), R_OUT * np.sin(th_line),
             np.full_like(th_line, z_sign * float(h_channel(R_OUT)) / 2.0),
-            color="#d4a017", lw=3.0, label="Anod W-Cu (r=2.0m)" if z_sign == 1 else None,
+            color="#d4a017", lw=3.0, label="W-Cu Anode (r=2.0 m)" if z_sign == 1 else None,
         )
 
     # Bobine supraconductoare REBCO (albastru-cyan, sus cutaway si jos complet)
@@ -286,13 +286,13 @@ def generate_visuals() -> None:
 
     ax.view_init(elev=28, azim=-55)
     ax.set_title(
-        "Generator MHD Disc-Vortex A2 (Ar+Cs, FSI, 2000→1500 K)\n"
-        "r_in=0.5 m → r_out=2.0 m | B=2–4 T (REBCO) | ~57–63% randament net pe reactor",
+        "Disk-Vortex MHD Generator A2 (Ar+Cs, FSI, 2000->1500 K)\n"
+        "r_in=0.5 m -> r_out=2.0 m | B=2-4 T (REBCO) | 57.4% cal. / 63.6% ideal net eff.",
         color="#f0f6fc", fontsize=11, pad=12,
     )
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=plt.Normalize(vmin=1450, vmax=2050))
     cbar = fig.colorbar(sm, ax=ax, shrink=0.55, pad=0.08)
-    cbar.set_label("Temperatura plasmei T0 [K]", color="#c9d1d9")
+    cbar.set_label("Plasma stagnation temperature T0 [K]", color="#c9d1d9")
     cbar.ax.yaxis.set_tick_params(color="#c9d1d9")
     plt.setp(plt.getp(cbar.ax.axes, "yticklabels"), color="#c9d1d9")
 
@@ -325,7 +325,7 @@ def generate_visuals() -> None:
     scat = ax.scatter([], [], [], s=38, depthshade=False)
 
     ax.set_title(
-        "MHD Disc-Vortex (Ar+Cs, FSI): Plasma in spirala prin B axial",
+        "Disk-Vortex MHD (Ar+Cs, FSI): Spiral Plasma Flow Through Axial B Field",
         color="#f0f6fc", fontsize=10.5, pad=8,
     )
 

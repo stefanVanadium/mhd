@@ -4,7 +4,7 @@
     {
       "u": 2.0,
       "dc": {
-        "mode": "DC_conductiv",
+        "mode": "DC_conductive",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 2.0,
@@ -24,7 +24,7 @@
         "eta_ch_ac": 0.6762276679861435
       },
       "ind_cu": {
-        "mode": "AC_inductiv_copper",
+        "mode": "AC_inductive_copper",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 2.0,
@@ -40,7 +40,7 @@
         "eta_ind": 0.0
       },
       "ind_rebco": {
-        "mode": "AC_inductiv_rebco",
+        "mode": "AC_inductive_rebco",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 2.0,
@@ -59,7 +59,7 @@
     {
       "u": 4.0,
       "dc": {
-        "mode": "DC_conductiv",
+        "mode": "DC_conductive",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 4.0,
@@ -79,7 +79,7 @@
         "eta_ch_ac": 0.6752747703921429
       },
       "ind_cu": {
-        "mode": "AC_inductiv_copper",
+        "mode": "AC_inductive_copper",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 4.0,
@@ -95,7 +95,7 @@
         "eta_ind": 0.0
       },
       "ind_rebco": {
-        "mode": "AC_inductiv_rebco",
+        "mode": "AC_inductive_rebco",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 4.0,
@@ -114,7 +114,7 @@
     {
       "u": 6.0,
       "dc": {
-        "mode": "DC_conductiv",
+        "mode": "DC_conductive",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 6.0,
@@ -134,7 +134,7 @@
         "eta_ch_ac": 0.6743245545461749
       },
       "ind_cu": {
-        "mode": "AC_inductiv_copper",
+        "mode": "AC_inductive_copper",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 6.0,
@@ -150,7 +150,7 @@
         "eta_ind": 0.0
       },
       "ind_rebco": {
-        "mode": "AC_inductiv_rebco",
+        "mode": "AC_inductive_rebco",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 6.0,
@@ -169,7 +169,7 @@
     {
       "u": 8.0,
       "dc": {
-        "mode": "DC_conductiv",
+        "mode": "DC_conductive",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 8.0,
@@ -189,7 +189,7 @@
         "eta_ch_ac": 0.6733770091432463
       },
       "ind_cu": {
-        "mode": "AC_inductiv_copper",
+        "mode": "AC_inductive_copper",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 8.0,
@@ -205,7 +205,7 @@
         "eta_ind": 0.0
       },
       "ind_rebco": {
-        "mode": "AC_inductiv_rebco",
+        "mode": "AC_inductive_rebco",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 8.0,
@@ -224,7 +224,7 @@
     {
       "u": 10.0,
       "dc": {
-        "mode": "DC_conductiv",
+        "mode": "DC_conductive",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 10.0,
@@ -244,7 +244,7 @@
         "eta_ch_ac": 0.6724321229418182
       },
       "ind_cu": {
-        "mode": "AC_inductiv_copper",
+        "mode": "AC_inductive_copper",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 10.0,
@@ -260,7 +260,7 @@
         "eta_ind": 0.0
       },
       "ind_rebco": {
-        "mode": "AC_inductiv_rebco",
+        "mode": "AC_inductive_rebco",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 10.0,
@@ -279,7 +279,7 @@
     {
       "u": 15.0,
       "dc": {
-        "mode": "DC_conductiv",
+        "mode": "DC_conductive",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 15.0,
@@ -299,7 +299,7 @@
         "eta_ch_ac": 0.6700814682395665
       },
       "ind_cu": {
-        "mode": "AC_inductiv_copper",
+        "mode": "AC_inductive_copper",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 15.0,
@@ -315,7 +315,7 @@
         "eta_ind": 0.1885756185988658
       },
       "ind_rebco": {
-        "mode": "AC_inductiv_rebco",
+        "mode": "AC_inductive_rebco",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 15.0,
@@ -334,7 +334,7 @@
     {
       "u": 20.0,
       "dc": {
-        "mode": "DC_conductiv",
+        "mode": "DC_conductive",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 20.0,
@@ -354,7 +354,7 @@
         "eta_ch_ac": 0.667747190889293
       },
       "ind_cu": {
-        "mode": "AC_inductiv_copper",
+        "mode": "AC_inductive_copper",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 20.0,
@@ -370,7 +370,7 @@
         "eta_ind": 0.3747594842860239
       },
       "ind_rebco": {
-        "mode": "AC_inductiv_rebco",
+        "mode": "AC_inductive_rebco",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 20.0,
@@ -389,7 +389,7 @@
     {
       "u": 25.0,
       "dc": {
-        "mode": "DC_conductiv",
+        "mode": "DC_conductive",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 25.0,
@@ -409,7 +409,7 @@
         "eta_ch_ac": 0.6654291203300823
       },
       "ind_cu": {
-        "mode": "AC_inductiv_copper",
+        "mode": "AC_inductive_copper",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 25.0,
@@ -425,7 +425,7 @@
         "eta_ind": 0.44916202564389185
       },
       "ind_rebco": {
-        "mode": "AC_inductiv_rebco",
+        "mode": "AC_inductive_rebco",
         "metal": "Pb",
         "T_C": 550.0,
         "u_m_s": 25.0,
@@ -458,7 +458,7 @@
       "w_pump_net_MJ_kg": 0.1039589753354565,
       "w_net_MJ_kg": 0.19632558195593086,
       "m_ratio_L_g": 1274.8853924075638,
-      "label": "Pb 550°C — He Bifazic ANL (DC)",
+      "label": "Pb 550 C - He two-phase ANL (DC)",
       "ref_eta": 0.42,
       "ref_name": "Rankine 42%"
     },
@@ -477,7 +477,7 @@
       "w_pump_net_MJ_kg": 0.05891008602342533,
       "w_net_MJ_kg": 0.23904983295170648,
       "m_ratio_L_g": 1274.8853924075638,
-      "label": "Pb 550°C — He Coloana Etgar (DC)",
+      "label": "Pb 550 C - He Etgar column (DC)",
       "ref_eta": 0.42,
       "ref_name": "Rankine 42%"
     },
@@ -496,7 +496,7 @@
       "w_pump_net_MJ_kg": 0.03861218617311061,
       "w_net_MJ_kg": 1.0546959399647025,
       "m_ratio_L_g": 842.6363001578484,
-      "label": "Pb 550°C — Abur Etgar (condensare)",
+      "label": "Pb 550 C - Steam Etgar (condensing)",
       "ref_eta": 0.42,
       "ref_name": "Rankine 42%"
     },
@@ -515,7 +515,7 @@
       "w_pump_net_MJ_kg": 0.03861218617311061,
       "w_net_MJ_kg": 1.2638447554183352,
       "m_ratio_L_g": 842.6363001578484,
-      "label": "Pb 550°C — Abur Ideal (S=1.0)",
+      "label": "Pb 550 C - Steam Ideal (S=1.0)",
       "ref_eta": 0.42,
       "ref_name": "Rankine 42%"
     },
@@ -534,7 +534,7 @@
       "w_pump_net_MJ_kg": 0.15039299934123168,
       "w_net_MJ_kg": 0.3287137852283221,
       "m_ratio_L_g": 145.5887785289423,
-      "label": "Na 550°C — He Bifazic ANL (DC)",
+      "label": "Na 550 C - He two-phase ANL (DC)",
       "ref_eta": 0.42,
       "ref_name": "Rankine 42%"
     },
@@ -553,7 +553,7 @@
       "w_pump_net_MJ_kg": 0.08367953910274244,
       "w_net_MJ_kg": 0.9716298102635045,
       "m_ratio_L_g": 1134.9037490809444,
-      "label": "Sn 1000°C — He Ceramic + Inductiv",
+      "label": "Sn 1000 C - He Ceramic Inductive",
       "ref_eta": 0.55,
       "ref_name": "sCO2 55%"
     },
@@ -572,7 +572,7 @@
       "w_pump_net_MJ_kg": 0.13161695434222667,
       "w_net_MJ_kg": 1.4921919424345065,
       "m_ratio_L_g": 68.36769572776772,
-      "label": "Li 1000°C — He Ceramic + Inductiv",
+      "label": "Li 1000 C - He Ceramic Inductive",
       "ref_eta": 0.55,
       "ref_name": "sCO2 55%"
     }
@@ -615,7 +615,7 @@
       "LCOE_eur_MWh": 97.42971220225745,
       "annual_capex_Meur": 48.73865684352005,
       "annual_channel_Meur": 0.0,
-      "name": "Rankine abur (referinta 42%)",
+      "name": "Rankine steam (42% reference)",
       "eta": 0.42
     },
     {
@@ -623,7 +623,7 @@
       "LCOE_eur_MWh": 117.83854833830065,
       "annual_capex_Meur": 28.5450074545148,
       "annual_channel_Meur": 6.20586735247646,
-      "name": "LMMHD Pb 550°C Abur Etgar (realist)",
+      "name": "LMMHD Pb 550 C Steam Etgar (realistic)",
       "eta": 0.2683455856716333
     },
     {
@@ -631,7 +631,7 @@
       "LCOE_eur_MWh": 106.9979960962454,
       "annual_capex_Meur": 26.46900691236827,
       "annual_channel_Meur": 2.3272002571786725,
-      "name": "LMMHD Pb 550°C Abur (fara turbine, -15% CAPEX)",
+      "name": "LMMHD Pb 550 C Steam (-15% CAPEX, no turbines)",
       "eta": 0.2683455856716333
     },
     {
@@ -639,7 +639,7 @@
       "LCOE_eur_MWh": 107.87497410387951,
       "annual_capex_Meur": 53.347152947762304,
       "annual_channel_Meur": 4.9068514653702415,
-      "name": "LMMHD Li 1000°C He (ceramic inductiv)",
+      "name": "LMMHD Li 1000 C He (ceramic inductive)",
       "eta": 0.4243506525330567
     }
   ]

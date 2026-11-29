@@ -1,20 +1,20 @@
 """
-Modele fizice 0D/1D pentru generatoare MHD pe metal lichid (LMMHD).
+0D/1D physical models for Liquid-Metal MHD (LMMHD) power conversion.
 
-Include:
-1. Proprietati termofizice pentru Pb (550°C, regim ALFRED), Na (550°C), Sn (1000°C), Li (1000°C).
-2. Canal MHD monofazic / bifazic:
-   - DC conductiv (Faraday, cu pierderi de capat Sutton si pierderi Hartmann)
-   - AC inductiv (generator liniar de inductie, fara electrozi, cu R_m, slip si pierderi stator)
-3. Cicluri termodinamice LMMHD:
-   - Ciclu bifazic tip Ericsson (ANL/Petrick: Pb/Na/Sn/Li + He, cu alunecare bule S si sigma_eff(alpha))
-   - Ciclu cu separator si coloana hidrostatica (Branover/Etgar: canal monofazic, fara pierdere de sigma din bule)
-4. Referinte de comparatie: Rankine abur (~42% la 550°C) si sCO2 (~48% la 550°C / ~55% la 1000°C).
+Includes:
+1. Thermophysical properties for Pb (550 C, ALFRED regime), Na (550 C), Sn (1000 C), Li (1000 C).
+2. Single-phase and two-phase MHD channels:
+   - Conductive DC Faraday channel (Sutton end-effect losses + Hartmann wall shear)
+   - Electrodeless AC linear induction generator (pole Rm, generator slip, Cu vs REBCO stator)
+3. Thermodynamic LMMHD cycles:
+   - Two-phase Ericsson-like gas loop (ANL/Petrick: liquid metal + He with bubble slip S)
+   - Gravitational riser/separator loop (Branover/Etgar: single-phase channel)
+   - Condensing steam Rankine-LMMHD loop (eliminating gas compressor back-work)
+4. Simplified LCOE estimate at 300 MWth ALFRED scale.
 """
 
 from dataclasses import dataclass
 import math
-import numpy as np
 
 MU_0 = 4.0 * math.pi * 1e-7  # H/m
 G = 9.80665                  # m/s^2
@@ -24,20 +24,19 @@ G = 9.80665                  # m/s^2
 class LiquidMetal:
     name: str
     symbol: str
-    T_K: float          # Temperatura de lucru [K]
-    rho: float          # Densitate [kg/m^3]
-    sigma: float        # Conductivitate electrica [S/m]
-    mu: float           # Vascozitate dinamica [Pa*s]
-    cp: float           # Capacitate termica specifica [J/(kg*K)]
-    T_melt_K: float     # Punct de topire [K]
-    T_boil_K: float     # Punct de fierbere [K]
-    u_erosion_steel: float  # Limita viteza in otel [m/s]
+    T_K: float              # Operating temperature [K]
+    rho: float              # Density [kg/m^3]
+    sigma: float            # Electrical conductivity [S/m]
+    mu: float               # Dynamic viscosity [Pa*s]
+    cp: float               # Specific heat capacity [J/(kg*K)]
+    T_melt_K: float         # Melting point [K]
+    T_boil_K: float         # Boiling point [K]
+    u_erosion_steel: float  # Steel erosion-corrosion velocity limit [m/s]
 
 
 def get_liquid_metals() -> dict[str, LiquidMetal]:
-    """Proprietati din OECD/NEA 2015 (Pb) si Fink/Leibowitz (Na, Sn, Li)."""
-    # Plumb la 550°C (823.15 K) - regim ALFRED
-    T_pb = 823.15
+    """Correlations from OECD/NEA (2015) for Pb and Fink/Leibowitz for Na, Sn, Li."""
+    T_pb = 823.15  # 550 C (ALFRED regime)
     rho_pb = 11441.0 - 1.2795 * T_pb
     sigma_pb = 1.0 / ((67.0 + 0.0471 * T_pb) * 1e-8)
     mu_pb = 4.55e-4 * math.exp(1069.0 / T_pb)
@@ -45,7 +44,7 @@ def get_liquid_metals() -> dict[str, LiquidMetal]:
 
     return {
         "Pb_550": LiquidMetal(
-            name="Plumb (ALFRED 550°C)",
+            name="Lead (ALFRED 550 C)",
             symbol="Pb",
             T_K=T_pb,
             rho=rho_pb,
@@ -57,7 +56,7 @@ def get_liquid_metals() -> dict[str, LiquidMetal]:
             u_erosion_steel=2.0,
         ),
         "Na_550": LiquidMetal(
-            name="Sodiu (SFR 550°C)",
+            name="Sodium (SFR 550 C)",
             symbol="Na",
             T_K=823.15,
             rho=820.0,
@@ -69,7 +68,7 @@ def get_liquid_metals() -> dict[str, LiquidMetal]:
             u_erosion_steel=8.0,
         ),
         "Sn_1000": LiquidMetal(
-            name="Staniu (ceramic 1000°C)",
+            name="Tin (ceramic 1000 C)",
             symbol="Sn",
             T_K=1273.15,
             rho=6510.0,
@@ -81,7 +80,7 @@ def get_liquid_metals() -> dict[str, LiquidMetal]:
             u_erosion_steel=2.0,
         ),
         "Li_1000": LiquidMetal(
-            name="Litiu (ceramic 1000°C)",
+            name="Lithium (ceramic 1000 C)",
             symbol="Li",
             T_K=1273.15,
             rho=440.0,
@@ -97,10 +96,10 @@ def get_liquid_metals() -> dict[str, LiquidMetal]:
 
 def sigma_two_phase(sigma_l: float, alpha: float, model: str = "petrick") -> float:
     """
-    Conductivitatea electrica efectiva intr-un flux bifazic (metal lichid + bule gaz).
-    alpha = fractia de gol (void fraction), 0 <= alpha < 1.
-    - 'petrick': corelatie empirica ANL pentru LMMHD: sigma_L * exp(-3.8 * alpha)
-    - 'maxwell': limita teoretica optimista pentru sfere izolate: (1 - alpha) / (1 + 0.5 * alpha)
+    Effective electrical conductivity of a two-phase liquid-metal + gas-bubble mixture.
+    alpha = void fraction (0 <= alpha < 1).
+    - 'petrick': empirical ANL correlation sigma_L * exp(-3.8 * alpha)
+    - 'maxwell': optimistic dispersed-sphere limit (1 - alpha) / (1 + 0.5 * alpha)
     """
     alpha = max(0.0, min(0.95, alpha))
     if model == "maxwell":
@@ -121,11 +120,8 @@ def simulate_dc_channel(
     eta_inverter: float = 0.88,
 ) -> dict:
     """
-    Model 0D pentru canal MHD DC conductiv (Faraday).
-    a = latimea de-a lungul lui B [m]
-    h = distanta intre electrozi [m]
-    L = lungimea canalului [m]
-    k = factor de sarcina (0 < k < 1), tipic 0.75-0.85 pentru randament bun
+    0D conductive DC Faraday channel model.
+    a = width along B [m], h = electrode spacing [m], L = channel length [m], k = load factor.
     """
     sig = sigma_two_phase(metal.sigma, alpha) if alpha > 0 else metal.sigma
     rho_eff = metal.rho * (1.0 - alpha)
@@ -133,29 +129,25 @@ def simulate_dc_channel(
     vol = area * L
     dh = 2.0 * a * h / (a + h)
 
-    # Numere adimensionale
     Ha = B * (a / 2.0) * math.sqrt(sig / metal.mu)
     Re = rho_eff * u * dh / metal.mu
     Rm = MU_0 * sig * u * L
 
-    # Pierderi de capat (Sutton) atenuate cu lamele izolatoare (n_vanes)
+    # Sutton end-effect shunt loss attenuated by insulating vanes
     f_end = (2.0 * math.log(2.0) / math.pi) * (h / L) / (1.0 + n_vanes)
     f_end = min(0.45, f_end)
 
-    # Tensiune si curent
     V_dc = k * u * B * h
     J = sig * u * B * (1.0 - k)
     I_dc = J * (a * L)
 
-    # Putere electrica bruta (cu penalizare end-effects) si neta (dupa invertor DC-AC)
     P_elec_dc = V_dc * I_dc * (1.0 - f_end)
     P_elec_ac = P_elec_dc * eta_inverter
     p_density_MW_m3 = (P_elec_dc / vol) / 1e6
 
-    # Caderi de presiune: Lorentz + Hartmann + frecare turbulenta reziduala
+    # Pressure drops: Lorentz braking + Hartmann wall shear + residual turbulence
     dp_em = sig * u * (B**2) * (1.0 - k) * L * (1.0 + f_end)
     dp_ha = (2.0 * B * u / a) * math.sqrt(sig * metal.mu) * L
-    # In camp magnetic puternic (Ha mare), turbulenta e suprimata daca Re/Ha < 250
     f_turb = 0.015 if (Re / max(Ha, 1.0)) > 250.0 else 0.002
     dp_turb = f_turb * (L / dh) * 0.5 * rho_eff * (u**2)
     dp_tot = dp_em + dp_ha + dp_turb
@@ -165,7 +157,7 @@ def simulate_dc_channel(
     eta_ch_ac = P_elec_ac / P_hyd if P_hyd > 0 else 0.0
 
     return {
-        "mode": "DC_conductiv",
+        "mode": "DC_conductive",
         "metal": metal.symbol,
         "T_C": metal.T_K - 273.15,
         "u_m_s": u,
@@ -200,10 +192,9 @@ def simulate_inductive_channel(
     stator_type: str = "copper",
 ) -> dict:
     """
-    Model 1D unda calatoare pentru generator MHD liniar inductiv (AC, fara electrozi).
-    slip_g = (u - u_s) / u_s > 0 in regim de generator.
-    wall_thickness = grosimea peretelui ceramic/SiC izolator (fara curenti turbionari in perete).
-    stator_type = 'copper' sau 'rebco' (supraconductor).
+    1D traveling-wave model for an electrodeless AC linear induction MHD generator.
+    slip_g = (u - u_s) / u_s > 0 in generator mode.
+    Assumes electrically insulating ceramic/SiC walls (zero wall eddy currents).
     """
     sig = sigma_two_phase(metal.sigma, alpha) if alpha > 0 else metal.sigma
     rho_eff = metal.rho * (1.0 - alpha)
@@ -215,35 +206,27 @@ def simulate_inductive_channel(
     u_s = u / (1.0 + slip_g)
     freq_Hz = u_s / (2.0 * tau_p)
 
-    # Numarul Reynolds magnetic pe pas polar
     Rm_pole = MU_0 * sig * u_s * tau_p / math.pi
     Rm_s = Rm_pole * slip_g
-
-    # Atenuarea campului prin reactia indusului
     B_eff_sq = (B0**2) / (1.0 + Rm_s**2)
 
-    # Densitati de putere in fluid (model unda calatoare 1D)
     p_mech_em = 0.5 * sig * u * (u - u_s) * B_eff_sq
     p_elec_em = 0.5 * sig * u_s * (u - u_s) * B_eff_sq
 
-    # Pierderi de capat finite-length (unda de intrare/iesire)
+    # Finite-length entry/exit wave penalty
     eta_end = n_poles / (n_poles + 1.2)
     P_elec_gross = p_elec_em * vol * eta_end
 
-    # Pierderi in bobinajul statorului (curent de magnetizare prin intrefier g_eff)
-    g_eff = a + 2.0 * wall_thickness + 0.004  # intrefier magnetic total
-    # Amper-spire echivalente pe metru: J_s ~ B0 * g_eff / (MU_0 * tau_p / pi)
-    K_mag = (B0 * g_eff * math.pi) / (MU_0 * tau_p)  # A/m (curent linear de magnetizare)
+    # Stator magnetizing losses across total magnetic air gap g_eff
+    g_eff = a + 2.0 * wall_thickness + 0.004
+    K_mag = (B0 * g_eff * math.pi) / (MU_0 * tau_p)
     if stator_type == "rebco":
-        # Pierderi AC + criogenie REBCO (~5% din echivalentul Cu)
         P_stator_loss = 0.05 * (2.0 * w * L) * (2.0e-8 / 0.04) * (K_mag**2)
     else:
-        # Bobinaj de cupru (rho_cu = 2.0e-8 Ohm*m, grosime efectiva Cu 0.04 m, 2 fete)
         P_stator_loss = (2.0 * w * L) * (2.0e-8 / 0.04) * (K_mag**2)
 
     P_elec_net = P_elec_gross - P_stator_loss
 
-    # Pierderi hidraulice (Hartmann + frecare turbulenta)
     B_rms = math.sqrt(B_eff_sq / 2.0)
     Ha = B_rms * (a / 2.0) * math.sqrt(sig / metal.mu)
     Re = rho_eff * u * dh / metal.mu
@@ -257,7 +240,7 @@ def simulate_inductive_channel(
     power_factor = Rm_s / math.sqrt(1.0 + Rm_s**2)
 
     return {
-        "mode": f"AC_inductiv_{stator_type}",
+        "mode": f"AC_inductive_{stator_type}",
         "metal": metal.symbol,
         "T_C": metal.T_K - 273.15,
         "u_m_s": u,
@@ -289,24 +272,19 @@ def simulate_thermodynamic_cycle(
     dT_metal_K: float = 15.0,
 ) -> dict:
     """
-    Model termodinamic pentru ciclu LMMHD cu Heliu (tip Ericsson izoterm):
-    - 'two_phase_anl': destindere bifazica direct in canalul MHD (cu penalizare slip S)
-    - 'etgar_column': coloana hidrostatica cu separator (canal monofazic, fara scadere sigma, dar pierderi separator)
+    Thermodynamic model for a helium-driven Ericsson-like LMMHD cycle:
+    - 'two_phase_anl': two-phase expansion directly inside the MHD channel
+    - 'etgar_column': gravitational riser + separator feeding a single-phase MHD channel
     """
     T_H = metal.T_K
-    R_he = 2077.0     # J/(kg*K)
+    R_he = 2077.0
     gamma = 5.0 / 3.0
-    cp_he = R_he * gamma / (gamma - 1.0)  # ~5192.5 J/(kg*K)
+    cp_he = R_he * gamma / (gamma - 1.0)
 
     eta_carnot = 1.0 - T_C_K / T_H
-
-    # Lucru ideal de destindere izoterma a gazului (per kg He)
     w_exp_ideal = R_he * T_H * math.log(r_p)
 
-    # Eficienta de cuplaj bifazic (alunecarea bulelor S = u_gas / u_liq)
     if architecture == "etgar_column":
-        # In coloana verticala (riser), alunecarea e ceva mai mica la viteze mici,
-        # dar separatorul + frecarea in coloana costa ~12%
         eta_hyd_coupling = (1.0 / (slip_ratio**0.55)) * 0.88
     else:
         eta_hyd_coupling = 1.0 / (slip_ratio**0.65)
@@ -314,26 +292,23 @@ def simulate_thermodynamic_cycle(
     w_hyd_delivered = w_exp_ideal * eta_hyd_coupling
     w_mhd_elec = w_hyd_delivered * eta_mhd
 
-    # Lucrul compresorului de He (cu racire intermediara in n_comp_stages trepte)
+    # Intercooled multi-stage helium compression
     exp_stage = (gamma - 1.0) / (gamma * n_comp_stages)
     T_comp_out = T_C_K * (1.0 + ((r_p**exp_stage) - 1.0) / eta_comp)
     w_comp = n_comp_stages * cp_he * (T_comp_out - T_C_K)
 
-    # Lucrul net de recirculare a metalului lichid (nerecuperat de difuzor/coloana)
-    # Raportul de masa m_L / m_g necesar ca metalul sa nu se raceasca cu mai mult de dT_metal_K
+    # Liquid-metal mass ratio required to limit metal temperature drop to dT_metal_K
     m_ratio = w_exp_ideal / (metal.cp * dT_metal_K)
     dP = P_low_Pa * (r_p - 1.0)
     w_pump_ideal = m_ratio * dP / metal.rho
     if architecture == "etgar_column":
-        # Coloana gravitationala asigura recircularea naturala; ramane doar frecarea in bucla (~12%)
         w_pump_net = 0.12 * w_pump_ideal
     else:
         w_pump_net = (1.0 - eta_diffuser_recov) * w_pump_ideal / 0.85
 
     w_net = w_mhd_elec - w_comp - w_pump_net
 
-    # Bilant termic: caldura adaugata in reactor/schimbator
-    # Disiparea ohmica + alunecare ramane ca caldura in metalul fierbinte (reheat)
+    # Ohmic and slip dissipation remains in the hot liquid metal (partial reheat)
     q_reheat = w_exp_ideal - w_mhd_elec
     q_reg_loss = (1.0 - eps_reg) * cp_he * (T_H - T_comp_out)
     q_in = max(1e-6, w_exp_ideal - 0.85 * q_reheat + q_reg_loss)
@@ -368,39 +343,31 @@ def simulate_steam_lmmhd_cycle(
     eps_reg: float = 0.85,
 ) -> dict:
     """
-    Ciclu Rankine-LMMHD cu abur (tip Branover / Etgar cu condensare):
-    Apa lichida e pompata la P_high (lucru de pompare ~0!), vaporizeaza in metalul lichid
-    la T_H si se destinde cvasi-izoterm in canal/coloana, apoi se condenseaza la T_C.
-    Elimina compresorul de gaz care distrugea randamentul la 550°C cu Heliu.
+    Condensing steam Rankine-LMMHD cycle (Etgar-style):
+    Liquid water is pumped to P_high (negligible pumping work), flashes into steam inside
+    the hot liquid metal, expands quasi-isothermally, and condenses at T_C.
     """
     T_H = metal.T_K
     eta_carnot = 1.0 - T_C_K / T_H
 
-    # Proprietati medii abur supraincalzit (550°C)
-    R_steam = 461.5     # J/(kg*K)
-    cp_steam = 2150.0   # J/(kg*K)
-    h_fg_cond = 2.40e6  # J/kg (caldura latenta la condensare ~40°C)
-    cp_water = 4186.0   # J/(kg*K)
+    R_steam = 461.5
+    cp_steam = 2150.0
+    h_fg_cond = 2.40e6
+    cp_water = 4186.0
 
     r_p = P_high_Pa / P_low_Pa
-    # Lucru ideal de destindere cvasi-izoterma a aburului
     w_exp_ideal = R_steam * T_H * math.log(r_p)
 
-    # Pierdere de cuplaj bifazic + coloana/separator
     eta_hyd = (1.0 / (slip_ratio**0.55)) * 0.90
     w_mhd_elec = w_exp_ideal * eta_hyd * eta_mhd
 
-    # Pomparea apei lichide (aproape zero fata de compresorul de Heliu!)
     w_water_pump = (P_high_Pa - P_low_Pa) / (1000.0 * 0.85)
-    # Recirculare metal lichid (coloana Etgar / frecare bucla)
     m_ratio = w_exp_ideal / (metal.cp * 15.0)
     w_metal_pump = 0.08 * m_ratio * (P_high_Pa - P_low_Pa) / metal.rho
 
     w_net = w_mhd_elec - w_water_pump - w_metal_pump
 
-    # Caldura necesara: incalzire apa + vaporizare + supraincalzire + destindere izoterma
-    # Regeneratorul recupereaza o parte din supraincalzirea aburului iesit la T_H, P_low
-    T_sat_low = 354.0  # K (~81°C la 0.5 bar)
+    T_sat_low = 354.0
     q_superheat_recov = eps_reg * cp_steam * (T_H - T_sat_low)
     q_heating = cp_water * (T_sat_low - T_C_K) + h_fg_cond + cp_steam * (T_H - T_sat_low) - q_superheat_recov
     q_reheat = 0.85 * (w_exp_ideal - w_mhd_elec)
@@ -436,9 +403,7 @@ def lcoe_comparison_300mwth(
     wacc: float = 0.07,
     plant_life_years: int = 30,
 ) -> dict:
-    """
-    Estimare simplificata LCOE (€/MWh) pentru o unitate nucleara de 300 MWth (scara ALFRED).
-    """
+    """Simplified LCOE (EUR/MWh) for a 300 MWth ALFRED-scale nuclear unit."""
     p_e_mw = q_th_mw * eta_net
     if p_e_mw <= 0:
         return {"P_e_MW": 0.0, "LCOE_eur_MWh": float("inf")}
@@ -450,11 +415,9 @@ def lcoe_comparison_300mwth(
     capex_total = capex_per_kwe * (p_e_mw * 1e3)
     annual_capex = capex_total * crf
 
-    # Inlocuire canal / electrozi
     replacements_per_yr = hours_yr / channel_life_hours if channel_life_hours > 0 else 0.0
     annual_channel_om = channel_replace_eur_per_kwe * (p_e_mw * 1e3) * replacements_per_yr
 
-    # O&M fix (3% din capex) + combustibil nuclear (~12 €/MWh_th)
     annual_fixed_om = 0.03 * capex_total
     annual_fuel = q_th_mw * hours_yr * fuel_eur_per_mwhth
 

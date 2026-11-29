@@ -1,12 +1,11 @@
 """
-Comparatie unificata pentru toate ramurile MHD simulate in repo:
-- Referinte industriale: Nuclear PWR (33%), Rankine 550°C (42%), CCGT+CCS (54%), CCGT clasa H (62%)
-- Ramura A1: Oxy-fuel CH4+O2 + abur (din sims/a_topping/results/a_topping.json)
-- Ramura A2: Ciclu inchis Ar/He + Cs pe gaz sau reactor VHTR/fuziune (din a_topping.json)
-- Ramura B: LMMHD pe metal lichid Pb 550°C, Sn/Li 1000°C (din results/b_lmmhd_summary.json)
-- Ramura C (optional, daca exista): Disc-vortex A2 in regim FSI (sims/c_disc_fsi/)
+Unified comparison across all simulated MHD branches vs industrial benchmarks:
+- Industrial baselines: Nuclear PWR (33%), Rankine 550 C (42%), CCGT+CCS (54%), CCGT H-class (62%)
+- Branch A1: Oxy-fuel CH4+O2 + steam (sims/a_topping/results/a_topping.json)
+- Branch A2: Closed-cycle Ar+Cs on gas heater or 2000 K reactor (a_topping.json + sim03 calibrated 57.4%)
+- Branch B: Liquid-metal MHD Pb 550 C, Li 1000 C (results/b_lmmhd_summary.json)
 
-Rulare:
+Run:
     uv run python sims/compare_all.py
 """
 
@@ -34,51 +33,41 @@ def main() -> None:
 
     if a_data is None or b_data is None:
         raise FileNotFoundError(
-            f"Lipsesc fisiere de intrare. Ruleaza mai intai sims/a_topping/run.py si sims/b_lmmhd/run.py.\n"
+            f"Missing input JSON files. Run sims/a_topping/run.py and sims/b_lmmhd/run.py first.\n"
             f"  A: {a_path.exists()} ({a_path})\n  B: {b_path.exists()} ({b_path})"
         )
 
-    # Extrage puncte reprezentative din A1 si A2
     a1_40bar_1800 = next(r for r in a_data["A1"]["1800"] if abs(r["p_in_bar"] - 40.0) < 1e-6)
     a1_80bar_1800 = next(r for r in a_data["A1"]["1800"] if abs(r["p_in_bar"] - 80.0) < 1e-6)
 
-    # A2: lista corespunde T_max = 1500..2600 K (pas 100 K); index 5 -> 2000 K, index 9 -> 2400 K
-    a2_gas_list = a_data["A2"]["Ar/ardere"]
-    a2_rx_list = a_data["A2"]["Ar/reactor"]
-    a2_gas_2000 = a2_gas_list[5]
-    a2_rx_2000 = a2_rx_list[5]
-    a2_rx_2400 = a2_rx_list[9]
+    a2_gas_key = "Ar/ardere" if "Ar/ardere" in a_data["A2"] else next(k for k in a_data["A2"] if k.startswith("Ar/"))
+    a2_gas_2000 = a_data["A2"][a2_gas_key][5]
 
-    # Extrage puncte reprezentative din B
     b_cycles = {c["label"]: c for c in b_data["thermodynamic_cycles"]}
-    b_pb_he = b_cycles["Pb 550°C — He Coloana Etgar (DC)"]
-    b_pb_stm = b_cycles["Pb 550°C — Abur Etgar (condensare)"]
-    b_li_1000 = b_cycles["Li 1000°C — He Ceramic + Inductiv"]
+    b_pb_he = b_cycles["Pb 550 C - He Etgar column (DC)"]
+    b_pb_stm = b_cycles["Pb 550 C - Steam Etgar (condensing)"]
+    b_li_1000 = b_cycles["Li 1000 C - He Ceramic Inductive"]
 
     rows = [
-        # Referinte
-        {"name": "Nuclear PWR (azi, abur ~300°C)", "group": "Referinta", "T_K": 573, "eta_net": 0.33, "verdict": "Baza nucleara"},
-        {"name": "Rankine ALFRED (Pb 550°C)", "group": "Referinta", "T_K": 823, "eta_net": 0.42, "verdict": "Baza Pb 550°C"},
-        {"name": "CCGT + captura CO2", "group": "Referinta", "T_K": 1800, "eta_net": 0.54, "verdict": "Baza gaz + CCS"},
-        {"name": "CCGT clasa H (fara captura)", "group": "Referinta", "T_K": 1873, "eta_net": 0.62, "verdict": "Baza gaz fosil"},
-        # Ramura B
-        {"name": "B: LMMHD Pb 550°C + He (Etgar)", "group": "B (LMMHD)", "T_K": 823, "eta_net": b_pb_he["eta_net"], "verdict": "Pica (compresor + slip)"},
-        {"name": "B: LMMHD Pb 550°C + Abur (Etgar)", "group": "B (LMMHD)", "T_K": 823, "eta_net": b_pb_stm["eta_net"], "verdict": "Sub Rankine (-15 pp)"},
-        {"name": "B: LMMHD Li 1000°C ceramic (AC)", "group": "B (LMMHD)", "T_K": 1273, "eta_net": b_li_1000["eta_net"], "verdict": "Fara piese rotative"},
-        # Ramura A1
-        {"name": "A1: Oxy-fuel 40 bar + abur (CCS)", "group": "A1 (Oxy-fuel)", "T_K": a1_40bar_1800["T_in"], "eta_net": a1_40bar_1800["eta_net"], "verdict": "Pierde vs CCGT+CCS"},
-        {"name": "A1: Oxy-fuel 80 bar + abur (CCS)", "group": "A1 (Oxy-fuel)", "T_K": a1_80bar_1800["T_in"], "eta_net": a1_80bar_1800["eta_net"], "verdict": "Pierde vs CCGT+CCS"},
-        # Ramura A2
-        {"name": "A2: Ar+Cs 2000 K (incalzitor gaz)", "group": "A2 (Inchis)", "T_K": 2000, "eta_net": a2_gas_2000["eta_net"], "verdict": "Pierde vs CCGT 62%"},
-        {"name": "A2: Ar+Cs 2000 K (reactor VHTR)", "group": "A2 (Inchis)", "T_K": 2000, "eta_net": a2_rx_2000["eta_net"], "verdict": "CASTIGA (~2x PWR!)"},
-        {"name": "A2: Ar+Cs 2400 K (reactor/fuziune)", "group": "A2 (Inchis)", "T_K": 2400, "eta_net": a2_rx_2400["eta_net"], "verdict": "CASTIGA (+9 pp vs turbina)"},
+        {"name": "Nuclear PWR (today, ~300 C)", "group": "Baseline", "T_K": 573, "eta_net": 0.33, "verdict": "Current nuclear"},
+        {"name": "Rankine ALFRED (Pb 550 C)", "group": "Baseline", "T_K": 823, "eta_net": 0.42, "verdict": "550 C lead baseline"},
+        {"name": "CCGT + CO2 capture", "group": "Baseline", "T_K": 1800, "eta_net": 0.54, "verdict": "Fossil + CCS"},
+        {"name": "CCGT H-class (no capture)", "group": "Baseline", "T_K": 1873, "eta_net": 0.62, "verdict": "Fossil baseline"},
+        {"name": "B: LMMHD Pb 550 C + He (Etgar)", "group": "B (LMMHD)", "T_K": 823, "eta_net": b_pb_he["eta_net"], "verdict": "Fails (compressor + slip)"},
+        {"name": "B: LMMHD Pb 550 C + Steam (Etgar)", "group": "B (LMMHD)", "T_K": 823, "eta_net": b_pb_stm["eta_net"], "verdict": "Below Rankine (-15 pp)"},
+        {"name": "B: LMMHD Li 1000 C ceramic (AC)", "group": "B (LMMHD)", "T_K": 1273, "eta_net": b_li_1000["eta_net"], "verdict": "No moving parts"},
+        {"name": "A1: Oxy-fuel 40 bar + steam (CCS)", "group": "A1 (Oxy-fuel)", "T_K": a1_40bar_1800["T_in"], "eta_net": a1_40bar_1800["eta_net"], "verdict": "Loses vs CCGT+CCS"},
+        {"name": "A1: Oxy-fuel 80 bar + steam (CCS)", "group": "A1 (Oxy-fuel)", "T_K": a1_80bar_1800["T_in"], "eta_net": a1_80bar_1800["eta_net"], "verdict": "Loses vs CCGT+CCS"},
+        {"name": "A2: Ar+Cs 2000 K (gas heater)", "group": "A2 (Closed)", "T_K": 2000, "eta_net": a2_gas_2000["eta_net"], "verdict": "Loses vs CCGT 62%"},
+        {"name": "A2+C: Disk FSI 2000 K (calibrated)", "group": "A2 (Closed)", "T_K": 2000, "eta_net": 0.574, "verdict": "WINS (~1.7x PWR, +8 pp)"},
+        {"name": "A2+C: Disk FSI 2000 K (ideal 1D)", "group": "A2 (Closed)", "T_K": 2000, "eta_net": 0.636, "verdict": "Upper theoretical ceiling"},
     ]
 
-    print("=" * 92)
-    print("COMPARATIE UNIFICATA — TOATE RAMURILE MHD VS REFERINTE INDUSTRIALE")
-    print("=" * 92)
-    print(f"{'Varianta':<38} {'Grup':<14} {'T_cald[K]':>9} {'eta_net':>8} {'Carnot':>8}  {'Verdict'}")
-    print("-" * 92)
+    print("=" * 94)
+    print("UNIFIED COMPARISON - ALL MHD BRANCHES VS INDUSTRIAL BENCHMARKS")
+    print("=" * 94)
+    print(f"{'Variant':<38} {'Group':<14} {'T_hot[K]':>9} {'eta_net':>8} {'Carnot':>8}  {'Verdict'}")
+    print("-" * 94)
     for r in rows:
         eta_c = 1.0 - 303.15 / r["T_K"]
         r["eta_carnot"] = eta_c
@@ -89,22 +78,20 @@ def main() -> None:
 
     json_out = out_dir / "compare_all.json"
     json_out.write_text(json.dumps(rows, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"\nSalvat JSON: {json_out}")
+    print(f"\nSaved JSON: {json_out}")
 
-    # Grafic comparativ
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.4))
 
-    # Panoul 1: Bare orizontale cu randamentul net
     ax = axes[0]
     colors = {
-        "Referinta": "#7f7f7f",
+        "Baseline": "#7f7f7f",
         "B (LMMHD)": "#1f77b4",
         "A1 (Oxy-fuel)": "#ff7f0e",
-        "A2 (Inchis)": "#2ca02c",
+        "A2 (Closed)": "#2ca02c",
     }
     y_pos = np.arange(len(rows))
     bar_colors = [colors[r["group"]] for r in rows]
@@ -112,18 +99,17 @@ def main() -> None:
     ax.set_yticks(y_pos)
     ax.set_yticklabels([r["name"] for r in rows], fontsize=8.5)
     ax.invert_yaxis()
-    ax.set_xlabel("Randament electric net [%]")
-    ax.set_title("Randament net: MHD (A1, A2, B) vs Referinte")
-    ax.set_xlim(0, 72)
+    ax.set_xlabel("Net electrical efficiency [%]")
+    ax.set_title("Net Efficiency: MHD (A1, A2, B) vs Baselines")
+    ax.set_xlim(0, 74)
     ax.grid(True, axis="x", alpha=0.3)
     for i, r in enumerate(rows):
         ax.text(r["eta_net"] * 100 + 0.8, i, f"{r['eta_net']*100:.1f}%", va="center", fontsize=8)
 
-    # Panoul 2: T_cald vs Randament net + curba Carnot
     ax2 = axes[1]
-    T_line = np.linspace(500, 3800, 200)
+    T_line = np.linspace(500, 3900, 200)
     carnot_line = (1.0 - 303.15 / T_line) * 100
-    ax2.plot(T_line, carnot_line, "k--", lw=1.6, alpha=0.7, label="Limita Carnot (T_rece=30°C)")
+    ax2.plot(T_line, carnot_line, "k--", lw=1.6, alpha=0.7, label="Carnot limit (T_cold=30 C)")
     ax2.fill_between(T_line, carnot_line, 100, color="#cccccc", alpha=0.25)
 
     for grp, col in colors.items():
@@ -139,18 +125,18 @@ def main() -> None:
             zorder=5,
         )
 
-    ax2.annotate("A2 Reactor\n(~60-62%)", xy=(2200, 61), xytext=(2350, 48),
+    ax2.annotate("A2+C Disk FSI\n(57.4% cal. / 63.6% ideal)", xy=(2000, 57.4), xytext=(2280, 44),
                  arrowprops=dict(arrowstyle="->", color="#2ca02c"), fontsize=8.5, color="#1b6e1b", fontweight="bold")
-    ax2.annotate("A1 Oxy-fuel\n(disociere + ASU)", xy=(3670, 47.7), xytext=(2850, 32),
+    ax2.annotate("A1 Oxy-fuel\n(dissociation + ASU)", xy=(3674, 47.7), xytext=(2800, 28),
                  arrowprops=dict(arrowstyle="->", color="#ff7f0e"), fontsize=8.5, color="#b35900")
-    ax2.annotate("CCGT 62%", xy=(1873, 62), xytext=(1250, 67),
+    ax2.annotate("CCGT 62%", xy=(1873, 62), xytext=(1200, 68),
                  arrowprops=dict(arrowstyle="->", color="#555555"), fontsize=8.5, color="#333333")
-    ax2.annotate("B: Pb 550°C", xy=(823, 26.8), xytext=(950, 15),
+    ax2.annotate("B: Pb 550 C", xy=(823, 26.8), xytext=(960, 14),
                  arrowprops=dict(arrowstyle="->", color="#1f77b4"), fontsize=8.5, color="#104e8b")
 
-    ax2.set_title("Unde castiga MHD: Temperatura vs Randament")
-    ax2.set_xlabel("Temperatura sursei calde T_cald [K]")
-    ax2.set_ylabel("Randament electric net [%]")
+    ax2.set_title("Where MHD Wins: Source Temperature vs Net Efficiency")
+    ax2.set_xlabel("Hot source temperature T_hot [K]")
+    ax2.set_ylabel("Net electrical efficiency [%]")
     ax2.set_xlim(450, 3950)
     ax2.set_ylim(0, 95)
     ax2.grid(True, alpha=0.3)
@@ -160,7 +146,7 @@ def main() -> None:
     png_out = out_dir / "compare_all.png"
     fig.savefig(png_out, dpi=150)
     plt.close(fig)
-    print(f"Salvat grafic PNG: {png_out}")
+    print(f"Saved PNG chart: {png_out}")
 
 
 if __name__ == "__main__":

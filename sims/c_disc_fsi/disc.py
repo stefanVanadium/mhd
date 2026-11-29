@@ -83,8 +83,8 @@ def stare_electrica(T, p, ur, ut, P: ParamDisc):
         b = min(beta, P.beta_fsi_max) if stabil else min(beta, P.beta_crit)
         drive = ut * B + b * ur * B
         jr = sigma * (1 - k) * drive / (1 + b**2)
-        jt = -sigma * ur * B + b * jr
         Er = -k * drive
+        jt = -sigma * ur * B + b * jr
         return dict(Te=Te, ne=ne, nu=nu, sigma=sigma, beta=beta, b_eff=b, a_cs=a_cs, a_ar=a_ar,
                     stabil=stabil, jr=jr, jt=jt, Er=Er)
 
@@ -172,7 +172,9 @@ def ruleaza_disc(P: ParamDisc, n_puncte=200):
         "fractie_stabila": float(np.mean([e["stabil"] for e in el])),
         "a_cs_min": float(min(e["a_cs"] for e in el)),
         "beta_mediu": float(np.mean([e["beta"] for e in el])),
-        "profil": {"r": r, "T": T, "Te": np.array([e["Te"] for e in el]), "M": M, "p": p,
+        "tensiune_V": float(-np.trapezoid([e["Er"] for e in el], r)),
+        "profil": {"r": r, "jr": np.array([e["jr"] for e in el]), "jt": np.array([e["jt"] for e in el]),
+                   "h": h(r), "T": T, "Te": np.array([e["Te"] for e in el]), "M": M, "p": p,
                    "sigma": np.array([e["sigma"] for e in el]), "beta": np.array([e["beta"] for e in el]),
                    "a_cs": np.array([e["a_cs"] for e in el]), "putere": pd, "T0": T0_loc},
     }

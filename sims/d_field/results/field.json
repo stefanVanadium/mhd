@@ -1,0 +1,50 @@
+{
+ "coil": {
+  "r_in": 0.35,
+  "r_out": 3.0,
+  "z_lo": 0.15,
+  "thick": 0.2,
+  "n_r": 48,
+  "n_z": 12,
+  "grading": 2.5
+ },
+ "designs": {
+  "2.0": {
+   "NI_per_coil_MA": 3.2249625002710087,
+   "Bz_min_T": 1.8745948773774306,
+   "Bz_max_T": 2.0781495422773215,
+   "B_peak_on_conductor_T": 2.2310280572420558,
+   "axial_force_MN": 32.73343071324616,
+   "stored_energy_MJ": 99.21199716188376,
+   "conductor_kAm": 95472.84191994675,
+   "conductor_cost_MUSD": [
+    4.773642095997337,
+    19.094568383989348
+   ]
+  },
+  "4.0": {
+   "NI_per_coil_MA": 6.4499250005420175,
+   "Bz_min_T": 3.749189754754861,
+   "Bz_max_T": 4.156299084554643,
+   "B_peak_on_conductor_T": 4.4620561144841115,
+   "axial_force_MN": 130.93372285298463,
+   "stored_energy_MJ": 396.84798864753503,
+   "conductor_kAm": 190945.6838398935,
+   "conductor_cost_MUSD": [
+    9.547284191994674,
+    38.189136767978695
+   ]
+  }
+ },
+ "price_assumption_usd_per_kAm": [
+  50.0,
+  200.0
+ ],
+ "current_paths": {
+  "turns_around_axis": 0.11031920232499577,
+  "radial_current_kA_min_max": [
+   16.06978539211652,
+   40.92044348289026
+  ]
+ }
+}
