@@ -25,16 +25,18 @@ def load_json_safe(path: Path) -> dict | None:
 def main() -> None:
     a_path = REPO_ROOT / "sims" / "a_topping" / "results" / "a_topping.json"
     b_path = REPO_ROOT / "results" / "b_lmmhd_summary.json"
+    c_path = REPO_ROOT / "sims" / "c_disc_fsi" / "results" / "disc_fsi.json"
     out_dir = REPO_ROOT / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     a_data = load_json_safe(a_path)
     b_data = load_json_safe(b_path)
+    c_data = load_json_safe(c_path)
 
-    if a_data is None or b_data is None:
+    if a_data is None or b_data is None or c_data is None:
         raise FileNotFoundError(
-            f"Missing input JSON files. Run sims/a_topping/run.py and sims/b_lmmhd/run.py first.\n"
-            f"  A: {a_path.exists()} ({a_path})\n  B: {b_path.exists()} ({b_path})"
+            f"Missing input JSON files. Run sims/a_topping/run.py, sims/b_lmmhd/run.py, and sims/c_disc_fsi/run.py first.\n"
+            f"  A: {a_path.exists()} ({a_path})\n  B: {b_path.exists()} ({b_path})\n  C: {c_path.exists()} ({c_path})"
         )
 
     a1_40bar_1800 = next(r for r in a_data["A1"]["1800"] if abs(r["p_in_bar"] - 40.0) < 1e-6)
@@ -42,6 +44,10 @@ def main() -> None:
 
     a2_gas_key = "Ar/fired" if "Ar/fired" in a_data["A2"] else next(k for k in a_data["A2"] if k.startswith("Ar/"))
     a2_gas_2000 = a_data["A2"][a2_gas_key][5]
+
+    c_reactor = c_data["A2_with_disc_reactor"]
+    c_cal_eta = c_reactor["β ≤ 5 (≈ experiments) | disc 2000→1500 K + turbine"]["eta_net"]
+    c_ideal_eta = c_reactor["ideal 1D | disc 2000→1500 K + turbine"]["eta_net"]
 
     b_cycles = {c["label"]: c for c in b_data["thermodynamic_cycles"]}
     b_pb_he = b_cycles["Pb 550 C - He Etgar column (DC)"]
@@ -59,8 +65,8 @@ def main() -> None:
         {"name": "A1: Oxy-fuel 40 bar + steam (CCS)", "group": "A1 (Oxy-fuel)", "T_K": a1_40bar_1800["T_in"], "eta_net": a1_40bar_1800["eta_net"], "verdict": "Loses vs CCGT+CCS"},
         {"name": "A1: Oxy-fuel 80 bar + steam (CCS)", "group": "A1 (Oxy-fuel)", "T_K": a1_80bar_1800["T_in"], "eta_net": a1_80bar_1800["eta_net"], "verdict": "Loses vs CCGT+CCS"},
         {"name": "A2: Ar+Cs 2000 K (gas heater)", "group": "A2 (Closed)", "T_K": 2000, "eta_net": a2_gas_2000["eta_net"], "verdict": "Loses vs CCGT 62%"},
-        {"name": "A2+C: Disk FSI 2000 K (calibrated)", "group": "A2 (Closed)", "T_K": 2000, "eta_net": 0.574, "verdict": "WINS (~1.7x PWR, +8 pp)"},
-        {"name": "A2+C: Disk FSI 2000 K (ideal 1D)", "group": "A2 (Closed)", "T_K": 2000, "eta_net": 0.636, "verdict": "Upper theoretical ceiling"},
+        {"name": "A2+C: Disk FSI 2000 K (calibrated)", "group": "A2 (Closed)", "T_K": 2000, "eta_net": c_cal_eta, "verdict": "WINS (~1.7x PWR, +8 pp)"},
+        {"name": "A2+C: Disk FSI 2000 K (ideal 1D)", "group": "A2 (Closed)", "T_K": 2000, "eta_net": c_ideal_eta, "verdict": "Upper theoretical ceiling"},
     ]
 
     print("=" * 94)

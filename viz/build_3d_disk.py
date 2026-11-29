@@ -1,14 +1,14 @@
 """
-Genereaza modelul 3D CAD (.stl pentru Autodesk Fusion) si animatia 3D (.gif + .png)
-pentru generatorul MHD Disc-Vortex A2 (regim FSI), la scara reala din sim03:
+Generates 3D STL meshes and 3D plasma vortex visuals (PNG + animated GIF)
+for the Closed-Cycle Disk-Vortex MHD Generator (Branch A2 / sim03):
   - r_in  = 0.50 m (500 mm)
   - r_out = 2.00 m (2000 mm)
-  - h(r)  = 0.10 * (r / 0.5)^(-0.3) m  (100 mm la intrare -> 66 mm la iesire)
-  - 2 electrozi inelari (catod la r_in, anod la r_out)
-  - 12 palete de swirl la intrare (u_theta / u_r = 0.7)
-  - 2 bobine supraconductoare REBCO (deasupra si dedesubt, B axial = 2-4 T)
+  - h(r)  = 0.10 * (r / 0.5)^(-0.3) m  (100 mm at inlet -> 66 mm at outlet)
+  - 2 ring electrodes (inner cathode at r_in, outer anode at r_out)
+  - 12 curved inlet swirl vanes (u_theta / u_r = 0.7)
+  - 2 superconducting REBCO coils (top & bottom, axial B = 2-4 T)
 
-Rulare:
+Run:
     uv run python viz/build_3d_disk.py
 """
 
