@@ -37,9 +37,8 @@ What this means:
 - The current runs almost straight out: each path turns about 0.1 revolution around the axis. The
   azimuthal (Hall) current is as large as the radial one, but it closes on itself in circles.
 
-## Known gap
-The radial current through each circle varies between 16 and 41 kA along the radius. In a real disc
-with two ring electrodes, the same current has to cross every circle (∇·j = 0). sim03 sets the load
-with a local factor k, which does not enforce that. A version with one constant load current was tried;
-it went numerically unstable and was removed. Fixing it is the next step for sim03, and it may move the
-EER and η_s numbers in either direction.
+## Known gap, and what came of it
+The radial current through each circle varies between 16 and 41 kA along the radius in the case used
+for these plots. In a real disc with two ring electrodes the same current has to cross every circle
+(∇·j = 0). sim03 now has that mode (`ParamsDisc.I_load`); see `sims/c_disc_fsi/RESULTS.md`, section
+"Two ring electrodes". The current paths above still come from the local-load case.
