@@ -42,6 +42,11 @@ The model is built to the sizes that came out of the disc simulation: a ceramic 
 
 | | |
 |---|---|
+| <img src="viz/renders/18_photoreal_cutaway.jpg" alt="Ray-traced render of the closed machine: black enclosure with four lifting lugs on the top coil, one quarter cut away to show the ceramic channel and the outer electrode ring behind blue-tinted glass"> | <img src="viz/renders/19_photoreal_open_quarter.jpg" alt="Ray-traced render looking into the cut-away quarter: the inlet nosecone in the centre, the pale ceramic disc channel and the ring of tie rods at the rim"> |
+| Ray-traced in Fusion's local renderer, closed. | The same, looking into the cut-away quarter. |
+
+| | |
+|---|---|
 | <img src="viz/renders/turntable.gif" alt="The closed machine turning through 360 degrees"> | <img src="viz/renders/turntable_open.gif" alt="The machine with the enclosure and top coil hidden, turning through 360 degrees"> |
 
 | | |
