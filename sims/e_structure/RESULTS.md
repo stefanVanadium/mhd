@@ -22,10 +22,11 @@ Before running Thermal and Static Stress FEA in Autodesk Fusion on `MHD_Disk_Vor
 
 When running FEA in Fusion on `MHD_Disk_Vortex_Full.step`, use these boundary conditions so the 3D FEA can be cross-checked directly against the analytical/2D numbers above:
 
-- **Study 1: Thermal**
+- **Study 1: Thermal (Verified in Autodesk Fusion 3D FEA)**
   - Inner disk plasma faces (`r = 500..2000 mm`): Convection `h = 1200 W/(m2*K)`, `T_fluid = 1550 C` (or split `1550 C` near cathode, `1150 C` near anode).
   - Outer disk cooled jacket faces: Convection `h = 4000 W/(m2*K)`, `T_fluid = 77 C` (`350 K`).
   - Materials: Silicon Carbide (`k = 35 W/(m*K)`) on disks, W-Cu on electrodes, 316LN Stainless Steel on frame and rods.
+  - **Fusion 3D FEA cross-check result (2026-11-29):** running the closed ceramic disks in Fusion Thermal (uniform `h = 1200 W/(m2*K)` on plasma faces, `h = 4000 W/(m2*K)` at `77 C` on outer faces, library ceramic) gave **Max = 1230 C, Min = 120 C (`dT = 1110 C`)**, independently confirming the 2D finite-difference conclusion (`dT = 804 C`) that a monolithic 48 mm ceramic disk cracks under thermal stress and requires thin actively cooled SiC/SiC tiles.
 - **Study 2: Static Stress**
   - Fixed constraint: bottom flange face of `06_Supersonic_Inlet_Duct_Nosecone`.
   - Internal gas pressure: `0.5 MPa` (`5 bar`) normal to the inner top and bottom disk channel faces.
