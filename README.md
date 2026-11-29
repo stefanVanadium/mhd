@@ -26,7 +26,7 @@ the code says `ASSUMPTION` next to it.
 | MHD on lithium at 1000°C, induction, no electrodes | 42% | sCO2 turbine, ~55% | loses, but has no moving parts at all |
 | MHD on top of a gas plant burning methane in pure oxygen | 40-54% | gas combined cycle with CO2 capture, 54% | loses |
 | Closed argon + caesium loop, heated by gas | 54% | gas combined cycle, 62% | loses |
-| **Closed argon + caesium loop, disc generator with a vortex, 2000 K heat source** | **57% (calibrated) to 64% (ideal)** | **same loop with a turbine, 49%; today's reactors, 33%** | **wins, if the heat source exists** |
+| **Closed argon + caesium loop, disc generator with a vortex, 2000 K heat source** | **55% (two electrodes, calibrated) to 64% (ideal)** | **same loop with a turbine, 49%; today's reactors, 33%** | **wins, if the heat source exists and argon stays un-ionized** |
 
 On natural gas, MHD still loses to the combined-cycle plant, as it did in the 1980s. It wins only when
 the heat comes in hotter than any turbine blade can take, around 2000 K. That would mean a very high
@@ -83,16 +83,23 @@ gap is what lets a 2000 K gas conduct. These maps come from the 1D model, so the
    all of it ionizes and the Velikhov instability that killed earlier closed-cycle MHD should not
    appear. When we cap the effective Hall parameter at 5, which reproduces the Tokyo Tech experiments
    of the 1990s, the efficiency drops from 64% to 57%.
-5. **The magnet is not the hard part.** A pair of REBCO coils gives 1.9-2.1 T across the whole disc
+5. **With only two electrodes, everything hangs on argon.** Two ring electrodes force one current
+   through every radius. If the argon stays un-ionized while the gas crosses the disc (about a
+   millisecond), the disc still extracts 24% of the enthalpy at η_s = 0.61, and the plant reaches 55%.
+   If argon ionizes as fast as the electrons heat up, the conductivity runs away and the disc gives
+   almost nothing (EER 0-3%). Which one happens is a question of ionization rates, and the 1D model
+   cannot answer it.
+6. **The magnet is not the hard part.** A pair of REBCO coils gives 1.9-2.1 T across the whole disc
    with 2.2 T on the winding, far below what the tape can carry. The two coils pull on each other with
    33 MN (about 3,400 tonnes), and that force is what the structure has to be designed around.
 
 ## What is still open
 
-- The disc model sets the electrical load locally. With two ring electrodes the same current must cross
-  every radius, and the model does not enforce that (the current varies 16-41 kA along the radius).
-- Electron temperatures in the model (5500-6800 K) are higher than measured (4000-5000 K), because
-  argon excitation and radiation losses are missing.
+- Argon ionization needs a rate equation instead of the two limits used now (frozen, or instant Saha).
+  The result for a two-electrode disc swings from 55% to almost nothing between them.
+- Electron temperatures in the model (5500-6800 K with a local load, ~12,000 K with two electrodes and
+  frozen argon) are above the measured 4000-5000 K. Argon excitation is now included; caesium line
+  radiation is still missing.
 - Everything is 0D or 1D. Boundary layers, electrode voltage drops and shocks need a 2D model.
 - There is no cost estimate for the reactor-heated version, because nobody sells a 2000 K reactor.
 

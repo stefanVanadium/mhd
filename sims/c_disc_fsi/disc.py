@@ -38,14 +38,20 @@ def _S(Te, E_eV, g_ratio):
     return g_ratio * (2 * np.pi * M_E * K_B * Te / H**2) ** 1.5 * np.exp(-E_eV * E / (K_B * Te))
 
 
-def plasma(T, Te, p, x_cs):
-    """n_e, collision frequency, ionized fractions (Cs, Ar). Two-species Saha at Te."""
+def plasma(T, Te, p, x_cs, argon_ionizes=True):
+    """n_e, collision frequency, ionized fractions (Cs, Ar). Two-species Saha at Te.
+
+    argon_ionizes=False freezes argon: the gas crosses the disc in about a millisecond, while argon
+    ionization at Te ≈ 6000 K takes longer, so instant Saha equilibrium for argon overstates it.
+    The truth lies between the two settings and needs a rate equation.
+    """
     n = p / (K_B * T)
     n_cs, n_ar = x_cs * n, (1 - x_cs) * n
-    S_cs, S_ar = _S(Te, E_CS, 1.0), _S(Te, E_AR, 11.0)
+    S_cs = _S(Te, E_CS, 1.0)
+    S_ar = _S(Te, E_AR, 11.0) if argon_ionizes else 0.0
     f = lambda ne: ne - n_cs * S_cs / (S_cs + ne) - n_ar * S_ar / (S_ar + ne)
     ne = brentq(f, 1e-30, n_cs + n_ar)
-    a_cs, a_ar = S_cs / (S_cs + ne), S_ar / (S_ar + ne)
+    a_cs, a_ar = S_cs / (S_cs + ne), (S_ar / (S_ar + ne) if argon_ionizes else 0.0)
     v = np.sqrt(8 * K_B * Te / (np.pi * M_E))
     T_eV = K_B * Te / E
     lnL = max(2.0, 23.0 - np.log(np.sqrt(ne * 1e-6) * T_eV**-1.5))
@@ -69,21 +75,34 @@ class ParamsDisc:
     beta_crit: float = 2.0   # effective β under the Velikhov instability
     fsi_threshold: float = 0.9    # ionized Cs fraction above which Velikhov is considered suppressed
     beta_fsi_max: float = float("inf")  # cap on β even in FSI (experimental β_eff ≈ 4-8, nonuniformities)
+    I_load: float | None = None  # A. With two ring electrodes the same radial current crosses every
+                                 # radius (∇·j = 0); set it here and E_r follows. None: local load factor k.
+    argon_ionizes: bool = True  # False: argon frozen (finite-rate limit), see plasma()
+    ring_currents: tuple | None = None  # A per segment, for a disc with several concentric electrode rings
+                                        # splitting r_in..r_out into equal segments, each with its own load.
 
 
-def electrical_state(T, p, ur, ut, P: ParamsDisc):
-    """Solves Te and the currents locally. Returns a dictionary with everything needed."""
+def electrical_state(T, p, ur, ut, P: ParamsDisc, jr_fixed=None, Te_hint=None):
+    """Solves Te and the currents locally. Returns a dictionary with everything needed.
+
+    jr_fixed: radial current density imposed by the load (constant-current mode).
+    Te_hint: the electron temperature at the previous radius; the root is searched near it first.
+    """
     B, k = P.B, P.k
 
     def currents(Te):
-        ne, nu, a_cs, a_ar = plasma(T, Te, p, P.x_cs)
+        ne, nu, a_cs, a_ar = plasma(T, Te, p, P.x_cs, P.argon_ionizes)
         sigma = ne * E**2 / (M_E * nu)
         beta = E * B / (M_E * nu)
         stable = a_cs >= P.fsi_threshold or a_ar > 1e-3
         b = min(beta, P.beta_fsi_max) if stable else min(beta, P.beta_crit)
         drive = ut * B + b * ur * B
-        jr = sigma * (1 - k) * drive / (1 + b**2)
-        Er = -k * drive
+        if jr_fixed is None:
+            jr = sigma * (1 - k) * drive / (1 + b**2)
+            Er = -k * drive
+        else:
+            jr = jr_fixed
+            Er = jr * (1 + b**2) / sigma - drive
         jt = -sigma * ur * B + b * jr
         return dict(Te=Te, ne=ne, nu=nu, sigma=sigma, beta=beta, b_eff=b, a_cs=a_cs, a_ar=a_ar,
                     stable=stable, jr=jr, jt=jt, Er=Er)
@@ -94,19 +113,30 @@ def electrical_state(T, p, ur, ut, P: ParamsDisc):
         c = currents(Te)
         heating = (c["jr"] ** 2 + c["jt"] ** 2) / c["sigma"]
         loss = 3 * (M_E / M_AR) * K_B * (Te - T) * c["ne"] * c["nu"]
+        # inelastic: electrons exciting argon (11.55 eV), the excited atoms radiate the energy away.
+        # Rate fit k = 2.5e-15 T_eV^0.74 exp(-11.56 / T_eV) m³/s (Lieberman & Lichtenberg, ASSUMPTION
+        # for order of magnitude). Cs resonance radiation is still missing.
+        T_eV = K_B * Te / E
+        n_ar = (1 - P.x_cs) * n_heavy * (1 - c["a_ar"])
+        loss += c["ne"] * n_ar * 2.5e-15 * T_eV**0.74 * np.exp(-11.56 / T_eV) * 11.55 * E
         return heating - loss
 
-    # first stable root above T (scan, then brentq)
-    grid = np.geomspace(T + 1, 15000, 120)
-    vals = [residual(t) for t in grid]
-    Te = grid[-1]
-    for i in range(len(grid) - 1):
-        if vals[i] > 0 >= vals[i + 1]:
-            Te = brentq(residual, grid[i], grid[i + 1])
-            break
-    else:
-        if vals[0] <= 0:
-            Te = T
+    def first_root(grid):
+        vals = [residual(t) for t in grid]
+        for i in range(len(grid) - 1):
+            if vals[i] > 0 >= vals[i + 1]:
+                return brentq(residual, grid[i], grid[i + 1]), vals
+        return None, vals
+
+    Te = None
+    if Te_hint is not None and Te_hint > T + 50:
+        Te, _ = first_root(np.geomspace(max(T + 1, 0.8 * Te_hint), 1.25 * Te_hint, 12))
+    if Te is None:
+        # first stable root above T (scan, then brentq)
+        grid = np.geomspace(T + 1, 15000, 120)
+        Te, vals = first_root(grid)
+        if Te is None:
+            Te = T if vals[0] <= 0 else grid[-1]
     return currents(Te)
 
 
@@ -120,11 +150,25 @@ def run_disc(P: ParamsDisc, n_points=200):
     dlnA = lambda r: (1 + P.h_exp) / r
     rho_in = p_in / (R_AR * T_in)
     mdot = rho_in * ur0 * 2 * np.pi * P.r_in * h(P.r_in)
+    def jr_at(r):
+        if P.ring_currents is not None:
+            n = len(P.ring_currents)
+            i = min(int((r - P.r_in) / (P.r_out - P.r_in) * n), n - 1)
+            return P.ring_currents[i] / (2 * np.pi * r * h(r))
+        if P.I_load is not None:
+            return P.I_load / (2 * np.pi * r * h(r))
+        return None
+    last = {"Te": None}
+
+    def state(r, T, p, ur, ut):
+        c = electrical_state(T, p, ur, ut, P, jr_at(r), last["Te"])
+        last["Te"] = c["Te"]
+        return c
 
     def rhs(r, y):
         ur, ut, T, p = y
         rho = p / (R_AR * T)
-        c = electrical_state(T, p, ur, ut, P)
+        c = state(r, T, p, ur, ut)
         jr, jt, Er = c["jr"], c["jt"], c["Er"]
         # linear system in the derivatives (ur', ut', T', p')
         # mass:       p'/p - T'/T + ur'/ur = -dlnA
@@ -153,7 +197,8 @@ def run_disc(P: ParamsDisc, n_points=200):
     T0_loc = h0 / CP
     M = np.sqrt(ur**2 + ut**2) / np.sqrt(G * R_AR * T)
     p0_loc = p * (T0_loc / T) ** (G / (G - 1))
-    el = [electrical_state(T[i], p[i], ur[i], ut[i], P) for i in range(len(r))]
+    last["Te"] = None
+    el = [state(r[i], T[i], p[i], ur[i], ut[i]) for i in range(len(r))]
     pd = np.array([-e["jr"] * e["Er"] for e in el])
     P_el = mdot * (h0[0] - h0[-1])
     h0s_out = CP * P.T0 * (p0_loc[-1] / P.p0) ** ((G - 1) / G)

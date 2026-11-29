@@ -48,3 +48,27 @@ Run: `uv run python sims/c_disc_fsi/run.py` (~3 min) → `results/disc_fsi.png`,
 Boundary layers and wall losses, electrode voltage drops, radiation, ionization kinetics (here Saha is instantaneous),
 2D/3D effects, shocks. The cross sections are order-of-magnitude values. **Te ~ 5500-6800 K comes out above the experimental values (~4000-5000 K)**,
 because inelastic losses are missing. The "ideal" figures are a ceiling, not a promise.
+
+## Two ring electrodes (added 2026-11-29, later the same day)
+
+The runs above set the load with a local factor k at every radius. A disc with only two ring
+electrodes cannot do that: the same current crosses every radius (∇·j = 0), so the load is one
+current I. `ParamsDisc.I_load` now runs that case, with argon excitation losses added to the electron
+energy balance. The outcome depends on argon ionization, which the 1D model brackets with two limits:
+
+| case | best B, I | EER | η_s | A2 with a 2000 K reactor |
+|---|---|---|---|---|
+| argon frozen, β ≤ 5 | 4 T, 10 kA | 24% | 0.61 | **54.8%** |
+| argon frozen, β free | 3 T, 2 kA | 36% | 0.73 | 59.1% |
+| argon at Saha equilibrium, β ≤ 5 | 3 T, 40 kA | 3% | 0.13 | not worth computing |
+| argon at Saha equilibrium, β free | 3 T, 5 kA | 0.1% | 0.01 | not worth computing |
+
+"Frozen" is the fast-flow limit: the gas crosses the disc in about a millisecond, and argon ionization at
+these electron temperatures takes longer. "Saha" is the opposite limit, ionization faster than the flow.
+In the Saha limit the forced current heats the electrons until argon ionizes, the conductivity runs
+away and the channel chokes. The frozen limit lands close to the Tokyo Tech measurements (EER 0.2-0.3,
+η_s ≈ 0.6), which suggests real discs sit near it. Electron temperatures in the frozen runs (~12,000 K)
+are still too high because caesium line radiation is missing.
+
+The headline for a realistic two-electrode disc is therefore **about 55%**, against 49% for the same
+loop with a turbine and 33% for today's water reactors.
