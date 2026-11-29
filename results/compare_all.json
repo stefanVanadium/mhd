@@ -80,11 +80,11 @@
     "eta_carnot": 0.848425
   },
   {
-    "name": "A2+C: Disk FSI 2000 K (calibrated)",
+    "name": "A2+C: 2-Electrode Disk (calibrated)",
     "group": "A2 (Closed)",
     "T_K": 2000,
-    "eta_net": 0.5736730368116517,
-    "verdict": "WINS (~1.7x PWR, +8 pp)",
+    "eta_net": 0.5475177506950927,
+    "verdict": "WINS (~1.66x PWR, +5.6 pp)",
     "eta_carnot": 0.848425
   },
   {

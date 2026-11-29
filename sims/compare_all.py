@@ -46,7 +46,8 @@ def main() -> None:
     a2_gas_2000 = a_data["A2"][a2_gas_key][5]
 
     c_reactor = c_data["A2_with_disc_reactor"]
-    c_cal_eta = c_reactor["β ≤ 5 (≈ experiments) | disc 2000→1500 K + turbine"]["eta_net"]
+    c_two_el = c_data["two_electrode"]
+    c_two_cal_eta = c_two_el["argon frozen, β ≤ 5"]["A2_reactor_eta_net"]
     c_ideal_eta = c_reactor["ideal 1D | disc 2000→1500 K + turbine"]["eta_net"]
 
     b_cycles = {c["label"]: c for c in b_data["thermodynamic_cycles"]}
@@ -65,7 +66,7 @@ def main() -> None:
         {"name": "A1: Oxy-fuel 40 bar + steam (CCS)", "group": "A1 (Oxy-fuel)", "T_K": a1_40bar_1800["T_in"], "eta_net": a1_40bar_1800["eta_net"], "verdict": "Loses vs CCGT+CCS"},
         {"name": "A1: Oxy-fuel 80 bar + steam (CCS)", "group": "A1 (Oxy-fuel)", "T_K": a1_80bar_1800["T_in"], "eta_net": a1_80bar_1800["eta_net"], "verdict": "Loses vs CCGT+CCS"},
         {"name": "A2: Ar+Cs 2000 K (gas heater)", "group": "A2 (Closed)", "T_K": 2000, "eta_net": a2_gas_2000["eta_net"], "verdict": "Loses vs CCGT 62%"},
-        {"name": "A2+C: Disk FSI 2000 K (calibrated)", "group": "A2 (Closed)", "T_K": 2000, "eta_net": c_cal_eta, "verdict": "WINS (~1.7x PWR, +8 pp)"},
+        {"name": "A2+C: 2-Electrode Disk (calibrated)", "group": "A2 (Closed)", "T_K": 2000, "eta_net": c_two_cal_eta, "verdict": "WINS (~1.66x PWR, +5.6 pp)"},
         {"name": "A2+C: Disk FSI 2000 K (ideal 1D)", "group": "A2 (Closed)", "T_K": 2000, "eta_net": c_ideal_eta, "verdict": "Upper theoretical ceiling"},
     ]
 
@@ -131,7 +132,7 @@ def main() -> None:
             zorder=5,
         )
 
-    ax2.annotate("A2+C Disk FSI\n(57.4% cal. / 63.6% ideal)", xy=(2000, 57.4), xytext=(2280, 44),
+    ax2.annotate(f"A2+C 2-El Disk\n({c_two_cal_eta*100:.1f}% cal. / {c_ideal_eta*100:.1f}% ideal)", xy=(2000, c_two_cal_eta * 100), xytext=(2280, 44),
                  arrowprops=dict(arrowstyle="->", color="#2ca02c"), fontsize=8.5, color="#1b6e1b", fontweight="bold")
     ax2.annotate("A1 Oxy-fuel\n(dissociation + ASU)", xy=(3674, 47.7), xytext=(2800, 28),
                  arrowprops=dict(arrowstyle="->", color="#ff7f0e"), fontsize=8.5, color="#b35900")
