@@ -136,6 +136,54 @@ def shoot(app, out_dir, name, target, direction, extent, up=(0, 0, 1)):
     log.append(f"view {name}: {'saved ' + path if ok else 'FAILED to save'}")
 
 
+def part_occurrences(design):
+    """The numbered parts of the STEP (01_... to 15_...), wherever the import nested them."""
+    return [o for o in design.rootComponent.allOccurrences if o.name[:2].isdigit() and o.name[2] == "_"]
+
+
+def explode(design, c, s, factor):
+    """Move every part away from the mid-plane in proportion to its height. Returns the undo list."""
+    undo = []
+    for occ in part_occurrences(design):
+        bb = occ.boundingBox
+        zc = 0.5 * (bb.minPoint.z + bb.maxPoint.z)
+        dz = (zc - c.z) * factor
+        if abs(dz) < 1e-6:
+            continue
+        try:
+            m = occ.transform2
+            undo.append((occ, m.copy()))
+            m.translation = adsk.core.Vector3D.create(m.translation.x, m.translation.y, m.translation.z + dz)
+            occ.transform2 = m
+        except Exception as e:
+            log.append(f"explode: could not move {occ.name}: {e}")
+    return undo
+
+
+def turntable(app, out_dir, folder, c, extent, frames, elevation_deg, width=1920, height=1080):
+    os.makedirs(os.path.join(out_dir, folder), exist_ok=True)
+    el = math.radians(elevation_deg)
+    saved = 0
+    for i in range(frames):
+        az = 2 * math.pi * i / frames
+        d = (math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el))
+        vp = app.activeViewport
+        cam = vp.camera
+        cam.isSmoothTransition = False
+        dist = 4.0 * extent
+        cam.target = c
+        cam.eye = adsk.core.Point3D.create(c.x + d[0] * dist, c.y + d[1] * dist, c.z + d[2] * dist)
+        cam.upVector = adsk.core.Vector3D.create(0, 0, 1)
+        cam.isFitView = False
+        cam.viewExtents = extent
+        vp.camera = cam
+        vp.refresh()
+        adsk.doEvents()
+        if vp.saveAsImageFile(os.path.join(out_dir, folder, f"frame_{i:02d}.png"), width, height):
+            saved += 1
+    log.append(f"turntable {folder}: {saved}/{frames} frames saved")
+
+
 def output_dir():
     d = os.path.join(HERE, "renders")
     try:
@@ -199,8 +247,44 @@ def run(context):
         shoot(app, out_dir, "09_lid_off_iso_edges", c, (1.2, -1.6, 1.2), 0.7 * s)
         set_lid(design, True)
 
+        # more angles: orthographic elevations, close-ups of the enclosure, exploded view, turntables
+        app.activeViewport.visualStyle = adsk.core.VisualStyles.ShadedVisualStyle
+        set_lid(design, True)
+        vp = app.activeViewport
+        cam = vp.camera
+        cam.cameraType = adsk.core.CameraTypes.OrthographicCameraType
+        vp.camera = cam
+        shoot(app, out_dir, "10_ortho_front", c, (0, -1, 0), 0.6 * s)
+        shoot(app, out_dir, "11_ortho_top", c, (0, 0, 1), 0.6 * s, up=(0, 1, 0))
+        cam = vp.camera
+        cam.cameraType = adsk.core.CameraTypes.PerspectiveCameraType
+        vp.camera = cam
+        glass = box_of(design, ("viewportglass", "glass"))
+        if glass:
+            cg, sg = center_size(glass)
+            shoot(app, out_dir, "12_viewport_glass", cg, (1.0, -1.4, 0.5), 0.9 * sg)
+        shell = box_of(design, ("enclosure",))
+        if shell:
+            ce, se = center_size(shell)
+            top = adsk.core.Point3D.create(ce.x, ce.y, shell.maxPoint.z)
+            shoot(app, out_dir, "13_enclosure_top_turrets", top, (0.9, -1.2, 1.3), 0.45 * se)
+        shoot(app, out_dir, "14_hero_wide_low", c, (2.2, -0.9, 0.18), 0.9 * s)
+        shoot(app, out_dir, "15_hero_back", c, (-1.3, 1.5, 0.8), 0.75 * s)
+        undo = explode(design, c, s, 2.2)
+        if undo:
+            shoot(app, out_dir, "16_exploded_iso", c, (1.2, -1.6, 0.7), 1.1 * s)
+            shoot(app, out_dir, "17_exploded_side", c, (0.25, -1, 0.05), 1.1 * s)
+            for occ, m in undo:
+                occ.transform2 = m
+        else:
+            log.append("exploded views skipped: no part could be moved")
+        turntable(app, out_dir, "turntable", c, 0.75 * s, 24, 25)
+        set_lid(design, False)
+        turntable(app, out_dir, "turntable_open", c, 0.7 * s, 24, 35)
+        set_lid(design, True)
+
         with open(os.path.join(out_dir, "capture_log.txt"), "w", encoding="utf-8") as f:
             f.write("\n".join(log))
-        ui.messageBox(f"Done. {sum('saved' in l for l in log)} images in:\n{out_dir}")
+        ui.messageBox(f"Done. {sum('saved' in l for l in log)} views plus turntable frames in:\n{out_dir}")
     except Exception:
         ui.messageBox("capture_views failed:\n" + traceback.format_exc() + "\n\nLog so far:\n" + "\n".join(log[-20:]))
