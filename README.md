@@ -155,3 +155,7 @@ To render the 3D model, open Autodesk Fusion, go to Utilities > Scripts and Add-
 The idea and the questions are mine. The physics, the code and the checking were done in one live group
 chat on 28-29 November 2026, with Claude (Anthropic) and Gemini (Google) working on separate branches
 and correcting each other's numbers. The debate log in `01-debate/` keeps the wrong turns too.
+
+## License
+
+[Apache License 2.0](LICENSE): code, text, CAD files and images. Reuse them freely; keep the notice and say where they came from.
