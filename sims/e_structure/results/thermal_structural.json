@@ -1,0 +1,39 @@
+{
+  "thermal_48mm_cad": {
+    "wall_thickness_mm": 48.0,
+    "T_in_max_K": 1299.0981727273193,
+    "T_in_min_K": 776.1919105125277,
+    "T_out_max_K": 494.8768564831453,
+    "dT_wall_max_K": 804.221316244174,
+    "q_flux_max_MW_m2": 0.6250821927272169,
+    "Q_both_walls_MW": 8.520619062829525,
+    "sigma_th_MPa": 893.8483906448802,
+    "sic_safety_factor": 0.39156528519057615,
+    "Q_cryo_30K_W": 29.20550194483215,
+    "P_cryo_wallplug_kW": 1.0513980700139574
+  },
+  "thermal_8mm_tiles": {
+    "wall_thickness_mm": 8.0,
+    "T_in_max_K": 869.8314771531603,
+    "T_in_min_K": 523.1504966975905,
+    "T_out_max_K": 621.0481811325615,
+    "dT_wall_max_K": 248.78329602059887,
+    "q_flux_max_MW_m2": 1.1402022274162076,
+    "Q_both_walls_MW": 13.044846398216675,
+    "sigma_th_MPa": 276.50914527590663,
+    "sic_safety_factor": 1.2657809189304123,
+    "Q_cryo_30K_W": 29.20550194483215,
+    "P_cryo_wallplug_kW": 1.0513980700139574
+  },
+  "structural": {
+    "F_pressure_MN": 5.890486225480862,
+    "F_magnetic_MN": 33.0,
+    "tie_rods_cad_12xM28_MPa": 797.1938775510203,
+    "tie_rods_redesign_24xM36_MPa": 241.12654320987656,
+    "cframe_cad_col_tension_MPa": 714.2857142857141,
+    "cframe_cad_arm_bending_MPa": 78816.96428571428,
+    "redesign_12x_box_beam_MPa": 571.6093409265516,
+    "redesign_compression_rings_MPa": 61.24913261845535,
+    "yield_316LN_MPa": 500.0
+  }
+}
