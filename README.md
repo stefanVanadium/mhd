@@ -91,7 +91,10 @@ gap is what lets a 2000 K gas conduct. These maps come from the 1D model, so the
    cannot answer it.
 6. **The magnet is not the hard part.** A pair of REBCO coils gives 1.9-2.1 T across the whole disc
    with 2.2 T on the winding, far below what the tape can carry. The two coils pull on each other with
-   33 MN (about 3,400 tonnes), and that force is what the structure has to be designed around.
+   33 MN (about 3,400 tonnes), and that force is what the structure has to be designed around. The
+   six C-frames in the current CAD would fail in bending many times over; `sims/e_structure` replaces
+   them with internal compression rings at 61 MPa. A 48 mm monolithic SiC wall would also crack from
+   the temperature drop across it, so the channel needs thin cooled SiC/SiC tiles.
 
 ## What is still open
 
@@ -114,6 +117,7 @@ gap is what lets a 2000 K gas conduct. These maps come from the 1D model, so the
 | [`sims/b_lmmhd/`](sims/b_lmmhd/) | liquid-metal MHD on lead at 550°C and lithium at 1000°C |
 | [`sims/c_disc_fsi/`](sims/c_disc_fsi/) | the disc generator with inlet swirl, 1D radial model, fed back into the A2 cycle |
 | [`sims/d_field/`](sims/d_field/) | the REBCO magnet and the current paths in the disc |
+| [`sims/e_structure/`](sims/e_structure/) | wall heat flux, thermal stress in the ceramic, loads on the frames and tie rods |
 | [`docs/PRIOR_ART.md`](docs/PRIOR_ART.md) | what was built and measured before (Tokyo Tech, NETL, Argonne, Ben-Gurion) |
 | [`CONCLUSIONS.md`](CONCLUSIONS.md) | the full write-up with all numbers |
 | [`viz/`](viz/) | 3D model: STEP and STL files for Autodesk Fusion, the script that renders them |
@@ -128,6 +132,7 @@ uv run python sims/a_topping/run.py      # ~10 s
 uv run python sims/b_lmmhd/run.py
 uv run python sims/c_disc_fsi/run.py     # ~3-4 min
 uv run python sims/d_field/run.py        # ~15 s
+uv run python sims/e_structure/run.py
 uv run python sims/compare_all.py
 ```
 
