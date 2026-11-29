@@ -1,0 +1,14 @@
+[project]
+name = "mhd"
+version = "0.1.0"
+description = "Studiu MHD: topping cycle si metal lichid, simulari 0D/1D"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "cantera>=3.2.0",
+]
+
+[tool.uv]
+package = false
