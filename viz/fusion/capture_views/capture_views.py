@@ -21,6 +21,7 @@ LOOKS = [
     (("viewportglass", "glass"), ("Glass - Clear", "Glass - Light", "Glass")),
     (("enclosure", "housing"), ("Paint - Metal Flake (Graphite)", "Paint - Enamel Glossy (Black)", "Aluminum - Anodized Glossy (Black)")),
     (("plinth", "base"), ("Steel - Satin", "Paint - Enamel Matte (Gray)")),
+    (("compression",), ("Steel - Polished", "Steel - Satin")),
     (("rebco", "cryostat"), ("Aluminum - Anodized Blue", "Anodized Blue", "Paint - Enamel Glossy (Blue)")),
     (("wcu", "cathode", "anode"), ("Tungsten", "Steel - Satin", "Steel - Brushed")),
     (("busbar", "copper"), ("Copper - Polished", "Copper - Satin", "Copper")),
@@ -97,12 +98,12 @@ def box_of(design, words):
 
 
 def set_lid(design, visible):
-    """Show or hide the parts above the disc (top cryostat, top ceramic plate, magnet C-frames)."""
+    """Show or hide what covers the disc: enclosure, glass, top cryostat, top plate, frames."""
     # importToTarget nests the STEP parts one level down, so walk every occurrence
     hidden = 0
     for occ in design.rootComponent.allOccurrences:
         low = occ.name.lower().replace("_", "")
-        if "top" in low or "cframe" in low:
+        if any(w in low for w in ("top", "cframe", "enclosure", "glass")):
             occ.isLightBulbOn = visible
             hidden += 1
     log.append(f"lid {'shown' if visible else 'hidden'}: {hidden} parts")

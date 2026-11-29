@@ -44,16 +44,18 @@ Glass needs the ray-traced render to look like glass; in the viewport it shows a
 ## 4. Static stress study
 1. In the same file, **STUDY > New Simulation Study > Static Stress**.
 2. **CONSTRAINTS > Structural Constraints > Fixed** on the bottom flange of
-   `06_Supersonic_Inlet_Duct_Nosecone`.
+   `06_Supersonic_Inlet_Duct_Nosecone` (or on the feet of `15_Plinth` if you keep it in).
 3. **LOADS > Pressure**: 0.5 MPa on the channel faces of both disc plates (the 5 bar of the gas).
 4. **LOADS > Force**: 33,000,000 N on `09_REBCO_Cryostat_Bottom` pointing up (+Z) and the same on
    `10_REBCO_Cryostat_Top_Full` pointing down (-Z). That is the pull between the coils at 2 T from
    `sims/d_field`.
 5. **CONTACTS > Automatic Contacts** (bonded), then **MESH** and **SOLVE**.
-6. Results: *Safety Factor* first, then *Stress* (von Mises) and *Displacement*. The six C-frames
-   should go red: the hand check in `sims/e_structure` puts them over 150 times above yield.
-   That is the point of the study. They are there for looks, and the real design needs the internal
-   compression rings described there.
+6. Hide `13_Enclosure`, `14_Viewport_Glass` and `15_Plinth` first (eye icon in the browser);
+   they carry no load and only slow the mesh down.
+7. Results: *Safety Factor* first, then *Stress* (von Mises) and *Displacement*. The hand check in
+   `sims/e_structure` gives 61 MPa in the 316LN compression rings (safety factor about 8) and
+   241 MPa in the 24 M36 tie rods (about 3.9). If Fusion lands far from those, check the load
+   directions and the contacts before trusting either number.
 
 ## 5. Getting images of the results
 With a result on screen, use **File > Capture Image** (top left menu), 3840 × 2160, transparent
