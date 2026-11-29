@@ -1,6 +1,6 @@
 # A turbine with no blades
 
-<p align="center"><img src="viz/disk_vortex_3d.png" width="720" alt="Cutaway of the disc MHD generator: argon plasma spirals out from the centre between two ring electrodes, inside a pair of superconducting coils"></p>
+<p align="center"><img src="viz/renders/01_hero_iso.png" width="820" alt="Autodesk Fusion render of the disc MHD generator: a 4 m ceramic disc between two blue superconducting coil cryostats, held by six yellow C-frames, with one quarter cut away"></p>
 
 About three years ago I sketched a power generator with no moving parts. Hot gas, laced with a bit of
 metal so it conducts, is squeezed through a tube at high speed, runs past magnetic plates, and gives
@@ -32,6 +32,22 @@ On natural gas, MHD still loses to the combined-cycle plant, as it did in the 19
 the heat comes in hotter than any turbine blade can take, around 2000 K. That would mean a very high
 temperature reactor, fusion or concentrated solar. Today no reactor delivers 2000 K continuously, and
 that is the condition the whole result rests on.
+
+## The machine
+
+The model is built to the sizes that came out of the disc simulation: a ceramic channel from 0.5 m to
+2 m radius, 10 cm tall at the inlet, two ring electrodes, and a pair of superconducting coils sized for
+2 T. The CAD comes from `viz/build_step_fusion.py`; the pictures were taken in Autodesk Fusion by
+`viz/fusion/capture_views`.
+
+| | |
+|---|---|
+| <img src="viz/renders/05_lid_off_iso.png" alt="Lid removed: the open disc channel, the inlet nosecone in the centre, the copper busbar to the inner electrode and the outer anode ring"> | <img src="viz/renders/04_side_section.png" alt="Side view: lower coil, disc channel, upper coil, held together by C-frames"> |
+| With the top coil and plate removed. Gas comes up through the centre, turns through the swirl vanes under the nosecone and spirals out to the anode ring at the rim. | Side view. The two coils pull toward each other with 33 MN at 2 T, and the yellow C-frames carry that load. |
+| <img src="viz/renders/07_inlet_swirl_vanes.png" alt="Close-up of the inlet: nosecone over the swirl vanes and the inner electrode ring with its busbar"> | <img src="viz/renders/08_section_at_anode.png" alt="Section through the rim: exhaust collector, tie rods, outer electrode and the edge of the upper coil"> |
+| The inlet. The 12 vanes under the nosecone set the swirl; the inner ring is the cathode. | The rim in section: exhaust collector, tie rods and the outer electrode. |
+
+<p align="center"><img src="viz/disk_vortex_anim.gif" width="560" alt="Animation of the plasma spiralling outward through the disc"></p>
 
 ## What survived from the original sketch
 

@@ -55,8 +55,9 @@ def all_bodies(root):
     for b in root.bRepBodies:
         yield b, b.name
     for occ in root.allOccurrences:
+        # fullPathName carries the parent part name; STEP sub-assemblies import as "COMPOUND"
         for b in occ.bRepBodies:
-            yield b, f"{occ.component.name} {occ.name} {b.name}"
+            yield b, f"{occ.fullPathName} {b.name}"
 
 
 def apply_looks(app, design):
@@ -90,6 +91,18 @@ def box_of(design, words):
             else:
                 box.combine(bb)
     return box
+
+
+def set_lid(design, visible):
+    """Show or hide the parts above the disc (top cryostat, top ceramic plate, magnet C-frames)."""
+    # importToTarget nests the STEP parts one level down, so walk every occurrence
+    hidden = 0
+    for occ in design.rootComponent.allOccurrences:
+        low = occ.name.lower().replace("_", "")
+        if "top" in low or "cframe" in low:
+            occ.isLightBulbOn = visible
+            hidden += 1
+    log.append(f"lid {'shown' if visible else 'hidden'}: {hidden} parts")
 
 
 def center_size(bb):
@@ -159,23 +172,28 @@ def run(context):
         shoot(app, out_dir, "02_low_angle", c, (1.8, -1.0, 0.35), 0.75 * s)
         shoot(app, out_dir, "03_top", c, (0, 0, 1), 0.65 * s, up=(0, 1, 0))
         shoot(app, out_dir, "04_side_section", c, (0, -1, 0.02), 0.65 * s)
-        inlet = box_of(design, ("swirl", "vane", "inlet", "nosecone"))
-        if inlet:
-            ci, si = center_size(inlet)
-            shoot(app, out_dir, "05_inlet_swirl_vanes", ci, (1.0, -1.2, 1.1), 0.9 * si)
-        else:
-            log.append("view 05_inlet_swirl_vanes: skipped, no swirl/inlet parts found")
+
+        # lid off: the inside of the disc, the swirl vanes and both electrode rings
+        set_lid(design, False)
+        shoot(app, out_dir, "05_lid_off_iso", c, (1.2, -1.6, 1.2), 0.7 * s)
+        shoot(app, out_dir, "06_lid_off_top", c, (0, 0, 1), 0.6 * s, up=(0, 1, 0))
         ring = box_of(design, ("anode",))
         if ring:
-            # zoom on the part of the outer ring nearest the viewer
             cr, sr = center_size(ring)
-            edge = adsk.core.Point3D.create(cr.x, ring.minPoint.y, cr.z)
-            shoot(app, out_dir, "06_anode_ring_detail", edge, (0.6, -1.0, 0.5), 0.12 * sr)
+            mid = adsk.core.Point3D.create(cr.x, cr.y, cr.z)
+            shoot(app, out_dir, "07_inlet_swirl_vanes", mid, (0.8, -1.0, 1.4), 0.32 * sr)
+            # the cutaway removes the +x/+y quadrant; look at its y = 0 cut face near the anode ring,
+            # where the disc, both electrodes, the busbars and the cryostats show in section
+            R = 0.5 * sr
+            edge = adsk.core.Point3D.create(cr.x + 0.9 * R, cr.y, cr.z)
+            set_lid(design, True)
+            shoot(app, out_dir, "08_section_at_anode", edge, (0.35, 1.0, 0.45), 0.45 * R)
+            set_lid(design, False)
         else:
-            log.append("view 06_anode_ring_detail: skipped, no anode part found")
-
+            log.append("views 07-08: skipped, no anode part found to place the camera")
         app.activeViewport.visualStyle = adsk.core.VisualStyles.ShadedWithVisibleEdgesOnlyVisualStyle
-        shoot(app, out_dir, "07_hero_iso_edges", c, (1.2, -1.6, 0.9), 0.75 * s)
+        shoot(app, out_dir, "09_lid_off_iso_edges", c, (1.2, -1.6, 1.2), 0.7 * s)
+        set_lid(design, True)
 
         with open(os.path.join(out_dir, "capture_log.txt"), "w", encoding="utf-8") as f:
             f.write("\n".join(log))

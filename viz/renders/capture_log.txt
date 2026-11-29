@@ -1,0 +1,80 @@
+MHD_Disk_Vortex_Cutaway:1+01_Ceramic_Disk_Bottom_SiC:1 Body1: Plastic - Matte (Gray)
+MHD_Disk_Vortex_Cutaway:1+02_Ceramic_Disk_Top_Cutaway_SiC:1 Body1: Plastic - Matte (Gray)
+MHD_Disk_Vortex_Cutaway:1+03_Cathode_Ring_Inner_WCu:1 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+03_Cathode_Ring_Inner_WCu:1 Body2: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+04_Anode_Ring_Outer_WCu:1 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+04_Anode_Ring_Outer_WCu:1 Body2: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+05_Power_Busbars_Copper:1 Body1: Copper - Polished
+MHD_Disk_Vortex_Cutaway:1+05_Power_Busbars_Copper:1 Body2: Copper - Polished
+MHD_Disk_Vortex_Cutaway:1+06_Supersonic_Inlet_Duct_Nosecone:1 Body1: Titanium - Polished
+MHD_Disk_Vortex_Cutaway:1+06_Supersonic_Inlet_Duct_Nosecone:1 Body2: Titanium - Polished
+MHD_Disk_Vortex_Cutaway:1+07_Swirl_Guide_Vanes_12x:1+COMPOUND:1 Body1: Titanium - Polished
+MHD_Disk_Vortex_Cutaway:1+07_Swirl_Guide_Vanes_12x:1+COMPOUND:2 Body1: Titanium - Polished
+MHD_Disk_Vortex_Cutaway:1+07_Swirl_Guide_Vanes_12x:1+COMPOUND:3 Body1: Titanium - Polished
+MHD_Disk_Vortex_Cutaway:1+07_Swirl_Guide_Vanes_12x:1+COMPOUND:4 Body1: Titanium - Polished
+MHD_Disk_Vortex_Cutaway:1+07_Swirl_Guide_Vanes_12x:1+COMPOUND:5 Body1: Titanium - Polished
+MHD_Disk_Vortex_Cutaway:1+07_Swirl_Guide_Vanes_12x:1+COMPOUND:6 Body1: Titanium - Polished
+MHD_Disk_Vortex_Cutaway:1+07_Swirl_Guide_Vanes_12x:1+COMPOUND:7 Body1: Titanium - Polished
+MHD_Disk_Vortex_Cutaway:1+07_Swirl_Guide_Vanes_12x:1+COMPOUND:8 Body1: Titanium - Polished
+MHD_Disk_Vortex_Cutaway:1+07_Swirl_Guide_Vanes_12x:1+COMPOUND:9 Body1: Titanium - Polished
+MHD_Disk_Vortex_Cutaway:1+07_Swirl_Guide_Vanes_12x:1+COMPOUND:10 Body1: Titanium - Polished
+MHD_Disk_Vortex_Cutaway:1+07_Swirl_Guide_Vanes_12x:1+COMPOUND:11 Body1: Titanium - Polished
+MHD_Disk_Vortex_Cutaway:1+07_Swirl_Guide_Vanes_12x:1+COMPOUND:12 Body1: Titanium - Polished
+MHD_Disk_Vortex_Cutaway:1+08_Exhaust_Collector_Cutaway:1 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+09_REBCO_Cryostat_Bottom:1 Body1: Paint - Enamel Glossy (Blue)
+MHD_Disk_Vortex_Cutaway:1+10_REBCO_Cryostat_Top_Cutaway:1 Body1: Paint - Enamel Glossy (Blue)
+MHD_Disk_Vortex_Cutaway:1+11_Magnet_Support_CFrame_6x:1+COMPOUND (1):1 Body1: Paint - Enamel Glossy (Yellow)
+MHD_Disk_Vortex_Cutaway:1+11_Magnet_Support_CFrame_6x:1+COMPOUND (1):2 Body1: Paint - Enamel Glossy (Yellow)
+MHD_Disk_Vortex_Cutaway:1+11_Magnet_Support_CFrame_6x:1+COMPOUND (1):3 Body1: Paint - Enamel Glossy (Yellow)
+MHD_Disk_Vortex_Cutaway:1+11_Magnet_Support_CFrame_6x:1+COMPOUND (1):4 Body1: Paint - Enamel Glossy (Yellow)
+MHD_Disk_Vortex_Cutaway:1+11_Magnet_Support_CFrame_6x:1+COMPOUND (1):5 Body1: Paint - Enamel Glossy (Yellow)
+MHD_Disk_Vortex_Cutaway:1+11_Magnet_Support_CFrame_6x:1+COMPOUND (1):6 Body1: Paint - Enamel Glossy (Yellow)
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (2):1 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (2):1 Body2: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (2):1 Body3: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (2):1 Body4: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (2):1 Body5: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (2):1 Body6: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (2):1 Body7: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (2):1 Body8: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (2):1 Body9: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (2):1 Body10: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (2):1 Body11: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (2):1 Body12: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):1 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):2 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):3 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):4 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):5 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):6 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):7 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):8 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):9 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):10 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):11 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):12 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):13 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):14 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):15 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):16 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):17 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):18 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):19 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):20 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):21 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):22 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):23 Body1: Steel - Satin
+MHD_Disk_Vortex_Cutaway:1+12_Perimeter_TieRods_HexNuts_12x:1+COMPOUND (3):24 Body1: Steel - Satin
+view 01_hero_iso: saved C:\Users\windowsu\Desktop\mhd_fusion\capture_views\renders\01_hero_iso.png
+view 02_low_angle: saved C:\Users\windowsu\Desktop\mhd_fusion\capture_views\renders\02_low_angle.png
+view 03_top: saved C:\Users\windowsu\Desktop\mhd_fusion\capture_views\renders\03_top.png
+view 04_side_section: saved C:\Users\windowsu\Desktop\mhd_fusion\capture_views\renders\04_side_section.png
+lid hidden: 3 parts
+view 05_lid_off_iso: saved C:\Users\windowsu\Desktop\mhd_fusion\capture_views\renders\05_lid_off_iso.png
+view 06_lid_off_top: saved C:\Users\windowsu\Desktop\mhd_fusion\capture_views\renders\06_lid_off_top.png
+view 07_inlet_swirl_vanes: saved C:\Users\windowsu\Desktop\mhd_fusion\capture_views\renders\07_inlet_swirl_vanes.png
+lid shown: 3 parts
+view 08_section_at_anode: saved C:\Users\windowsu\Desktop\mhd_fusion\capture_views\renders\08_section_at_anode.png
+lid hidden: 3 parts
+view 09_lid_off_iso_edges: saved C:\Users\windowsu\Desktop\mhd_fusion\capture_views\renders\09_lid_off_iso_edges.png
+lid shown: 3 parts
