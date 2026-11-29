@@ -1,6 +1,6 @@
 # Conclusions: From Intuition to Physics and Simulations
 
-This repository started from a rough idea: a bladeless tube using a conductive fluid and an internal vortex to generate electricity (`00-idee/`). We tested four distinct physical architectures with equilibrium chemistry (Cantera), 0D/1D MHD models, thermodynamic cycle balances, and simplified LCOE estimates. Three naive paths failed under real constraints. One survived with clear conditions.
+This repository started from a rough idea: a bladeless tube using a conductive fluid and an internal vortex to generate electricity (`00-idea/`). We tested four distinct physical architectures with equilibrium chemistry (Cantera), 0D/1D MHD models, thermodynamic cycle balances, and simplified LCOE estimates. Three naive paths failed under real constraints. One survived with clear conditions.
 
 ![Unified MHD comparison vs industrial benchmarks](results/compare_all.png)
 

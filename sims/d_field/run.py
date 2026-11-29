@@ -17,7 +17,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[0] / "c_disc_fsi"))
 from coils import (SplitPair, field, ampere_turns_for, axial_force, stored_energy, conductor_kAm,  # noqa: E402
                    peak_on_conductor)
-from disc import ParamDisc, ruleaza_disc  # noqa: E402
+from disc import ParamsDisc, run_disc  # noqa: E402
 
 OUT = HERE / "results"
 OUT.mkdir(exist_ok=True)
@@ -50,9 +50,9 @@ for B in (2.0, 4.0):
           f"= {d['conductor_cost_MUSD'][0]:.0f}-{d['conductor_cost_MUSD'][1]:.0f} M$")
 
 # current paths from the calibrated sim03 case (beta <= 5, B = 2 T, k = 0.2)
-case = ParamDisc(B=2.0, k=0.2, x_cs=1e-5, beta_fsi_max=5.0)
-res = ruleaza_disc(case, n_puncte=200)
-pr = res["profil"]
+case = ParamsDisc(B=2.0, k=0.2, x_cs=1e-5, beta_fsi_max=5.0)
+res = run_disc(case, n_points=200)
+pr = res["profile"]
 r_p, jr, jt, h = pr["r"], pr["jr"], pr["jt"], pr["h"]
 # streamline of the current: d(theta)/dr = j_theta / (r j_r)
 dtheta = jt / (r_p * jr)

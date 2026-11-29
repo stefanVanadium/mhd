@@ -2,7 +2,7 @@
 Presentation-grade parametric 3D STEP assembly (AP214, multi-body, colored)
 for Autodesk Fusion: Closed-Cycle Disk-Vortex MHD Generator (Branch A2 / sim03).
 
-Scale: 1:1 in millimeters (mm), matching sims/c_disc_fsi/REZULTATE.md:
+Scale: 1:1 in millimeters (mm), matching sims/c_disc_fsi/RESULTS.md:
   - r_in  = 500 mm, r_out = 2000 mm
   - Smooth Spline ceramic channel profile h(r) = 100 * (r / 500)^(-0.3) mm
   - Central supersonic inlet duct + nosecone + 12 curved swirl vanes

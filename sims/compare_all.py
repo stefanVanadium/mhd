@@ -40,7 +40,7 @@ def main() -> None:
     a1_40bar_1800 = next(r for r in a_data["A1"]["1800"] if abs(r["p_in_bar"] - 40.0) < 1e-6)
     a1_80bar_1800 = next(r for r in a_data["A1"]["1800"] if abs(r["p_in_bar"] - 80.0) < 1e-6)
 
-    a2_gas_key = "Ar/ardere" if "Ar/ardere" in a_data["A2"] else next(k for k in a_data["A2"] if k.startswith("Ar/"))
+    a2_gas_key = "Ar/fired" if "Ar/fired" in a_data["A2"] else next(k for k in a_data["A2"] if k.startswith("Ar/"))
     a2_gas_2000 = a_data["A2"][a2_gas_key][5]
 
     b_cycles = {c["label"]: c for c in b_data["thermodynamic_cycles"]}

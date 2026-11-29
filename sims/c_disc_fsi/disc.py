@@ -1,19 +1,19 @@
-"""Generator MHD tip disc (Hall), cu vortex la intrare, în ciclu închis Ar + Cs. Model 1D radial.
+"""Disc-type (Hall) MHD generator with inlet vortex, in a closed Ar + Cs cycle. 1D radial model.
 
-Gazul intră pe la raza interioară r_in, supersonic, cu o componentă de rotație u_θ (vortex), și curge
-radial spre r_out între doi pereți paraleli. Câmpul magnetic B e axial. Sunt doar 2 electrozi inelari
-(la r_in și r_out) și se culege curentul radial (Hall). Curentul azimutal circulă în cerc, scurtcircuitat
-de geometrie, deci nu mai trebuie sute de electrozi segmentați.
+The gas enters at the inner radius r_in, supersonic, with a rotation component u_θ (the vortex), and flows
+radially toward r_out between two parallel walls. The magnetic field B is axial. There are only 2 ring
+electrodes (at r_in and r_out) and the radial (Hall) current is collected. The azimuthal current circulates
+in circles, short-circuited by the geometry, so hundreds of segmented electrodes are not needed.
 
-Fizica inclusă:
-- legea lui Ohm generalizată, cu parametrul Hall β (curent radial j_r și azimutal j_θ)
-- neechilibru termic: Te din bilanțul energiei electronilor (Joule = pierderi elastice)
-- Saha cu două specii (Cs și Ar). Ionizarea Ar e ce limitează Te în realitate
-- instabilitatea Velikhov: dacă Cs nu e ionizat aproape complet (FSI), β efectiv e limitat la beta_crit
-- forța Lorentz în ecuația de impuls radial și azimutal, plus extragerea de energie
+Physics included:
+- generalized Ohm's law with the Hall parameter β (radial current j_r and azimuthal current j_θ)
+- thermal nonequilibrium: Te from the electron energy balance (Joule heating = elastic losses)
+- two-species Saha (Cs and Ar). Ar ionization is what limits Te in reality
+- Velikhov instability: unless Cs is almost fully ionized (FSI), the effective β is capped at beta_crit
+- Lorentz force in the radial and azimuthal momentum equations, plus energy extraction
 
-Ce lipsește (de ținut minte la concluzii): straturi limită, pierderi la pereți, căderi de tensiune la
-electrozi, radiație, efecte 2D/3D, șocuri.
+What is missing (keep in mind for the conclusions): boundary layers, wall losses, electrode voltage
+drops, radiation, 2D/3D effects, shocks.
 """
 import sys
 from dataclasses import dataclass
@@ -31,15 +31,15 @@ R_AR = K_B / M_AR
 CP = 2.5 * R_AR
 G = 5.0 / 3.0
 E_CS, E_AR = 3.8939, 15.7596         # eV
-Q_AR, Q_CS = 1e-20, 3e-18             # m², PRESUPUNERE (minim Ramsauer pentru Ar; Cs ~ Frost)
+Q_AR, Q_CS = 1e-20, 3e-18             # m², ASSUMPTION (Ramsauer minimum for Ar; Cs ~ Frost)
 
 
-def _S(Te, E_eV, g_raport):
-    return g_raport * (2 * np.pi * M_E * K_B * Te / H**2) ** 1.5 * np.exp(-E_eV * E / (K_B * Te))
+def _S(Te, E_eV, g_ratio):
+    return g_ratio * (2 * np.pi * M_E * K_B * Te / H**2) ** 1.5 * np.exp(-E_eV * E / (K_B * Te))
 
 
 def plasma(T, Te, p, x_cs):
-    """n_e, frecvența de coliziuni, fracțiile ionizate (Cs, Ar). Saha cu două specii la Te."""
+    """n_e, collision frequency, ionized fractions (Cs, Ar). Two-species Saha at Te."""
     n = p / (K_B * T)
     n_cs, n_ar = x_cs * n, (1 - x_cs) * n
     S_cs, S_ar = _S(Te, E_CS, 1.0), _S(Te, E_AR, 11.0)
@@ -54,63 +54,63 @@ def plasma(T, Te, p, x_cs):
 
 
 @dataclass
-class ParamDisc:
-    T0: float = 2000.0       # K, temperatura de stagnare la intrare
-    p0: float = 5e5          # Pa, presiunea de stagnare la intrare
-    M_in: float = 2.0        # Mach la intrare (pe viteza totală)
-    swirl: float = 0.5       # u_θ / u_r la intrare (vortexul)
+class ParamsDisc:
+    T0: float = 2000.0       # K, stagnation temperature at the inlet
+    p0: float = 5e5          # Pa, stagnation pressure at the inlet
+    M_in: float = 2.0        # inlet Mach number (on the total velocity)
+    swirl: float = 0.5       # u_θ / u_r at the inlet (the vortex)
     B: float = 6.0           # T
-    k: float = 0.6           # factor de încărcare pe câmpul Hall
-    x_cs: float = 1e-4       # fracția molară de Cs
+    k: float = 0.6           # load factor on the Hall field
+    x_cs: float = 1e-4       # Cs mole fraction
     r_in: float = 0.5        # m
     r_out: float = 2.0       # m
-    h_in: float = 0.10       # m, înălțimea canalului la intrare
-    h_exp: float = -0.3      # h(r) = h_in (r/r_in)^h_exp (canal care se îngustează ușor)
-    beta_crit: float = 2.0   # β efectiv sub instabilitatea Velikhov
-    fsi_prag: float = 0.9    # fracția de Cs ionizată peste care considerăm Velikhov suprimat
-    beta_fsi_max: float = float("inf")  # plafon pe β chiar și în FSI (experimental β_eff ≈ 4-8, neuniformități)
+    h_in: float = 0.10       # m, channel height at the inlet
+    h_exp: float = -0.3      # h(r) = h_in (r/r_in)^h_exp (a slightly narrowing channel)
+    beta_crit: float = 2.0   # effective β under the Velikhov instability
+    fsi_threshold: float = 0.9    # ionized Cs fraction above which Velikhov is considered suppressed
+    beta_fsi_max: float = float("inf")  # cap on β even in FSI (experimental β_eff ≈ 4-8, nonuniformities)
 
 
-def stare_electrica(T, p, ur, ut, P: ParamDisc):
-    """Rezolvă Te și curenții local. Întoarce un dicționar cu tot ce trebuie."""
+def electrical_state(T, p, ur, ut, P: ParamsDisc):
+    """Solves Te and the currents locally. Returns a dictionary with everything needed."""
     B, k = P.B, P.k
 
-    def curenti(Te):
+    def currents(Te):
         ne, nu, a_cs, a_ar = plasma(T, Te, p, P.x_cs)
         sigma = ne * E**2 / (M_E * nu)
         beta = E * B / (M_E * nu)
-        stabil = a_cs >= P.fsi_prag or a_ar > 1e-3
-        b = min(beta, P.beta_fsi_max) if stabil else min(beta, P.beta_crit)
+        stable = a_cs >= P.fsi_threshold or a_ar > 1e-3
+        b = min(beta, P.beta_fsi_max) if stable else min(beta, P.beta_crit)
         drive = ut * B + b * ur * B
         jr = sigma * (1 - k) * drive / (1 + b**2)
         Er = -k * drive
         jt = -sigma * ur * B + b * jr
         return dict(Te=Te, ne=ne, nu=nu, sigma=sigma, beta=beta, b_eff=b, a_cs=a_cs, a_ar=a_ar,
-                    stabil=stabil, jr=jr, jt=jt, Er=Er)
+                    stable=stable, jr=jr, jt=jt, Er=Er)
 
-    n_grei = p / (K_B * T)
+    n_heavy = p / (K_B * T)
 
-    def rest(Te):
-        c = curenti(Te)
-        incalzire = (c["jr"] ** 2 + c["jt"] ** 2) / c["sigma"]
-        pierdere = 3 * (M_E / M_AR) * K_B * (Te - T) * c["ne"] * c["nu"]
-        return incalzire - pierdere
+    def residual(Te):
+        c = currents(Te)
+        heating = (c["jr"] ** 2 + c["jt"] ** 2) / c["sigma"]
+        loss = 3 * (M_E / M_AR) * K_B * (Te - T) * c["ne"] * c["nu"]
+        return heating - loss
 
-    # prima rădăcină stabilă deasupra lui T (scanare, apoi brentq)
-    grila = np.geomspace(T + 1, 15000, 120)
-    vals = [rest(t) for t in grila]
-    Te = grila[-1]
-    for i in range(len(grila) - 1):
+    # first stable root above T (scan, then brentq)
+    grid = np.geomspace(T + 1, 15000, 120)
+    vals = [residual(t) for t in grid]
+    Te = grid[-1]
+    for i in range(len(grid) - 1):
         if vals[i] > 0 >= vals[i + 1]:
-            Te = brentq(rest, grila[i], grila[i + 1])
+            Te = brentq(residual, grid[i], grid[i + 1])
             break
     else:
         if vals[0] <= 0:
             Te = T
-    return curenti(Te)
+    return currents(Te)
 
 
-def ruleaza_disc(P: ParamDisc, n_puncte=200):
+def run_disc(P: ParamsDisc, n_points=200):
     T_in = P.T0 / (1 + (G - 1) / 2 * P.M_in**2)
     p_in = P.p0 * (T_in / P.T0) ** (G / (G - 1))
     V = P.M_in * np.sqrt(G * R_AR * T_in)
@@ -124,13 +124,13 @@ def ruleaza_disc(P: ParamDisc, n_puncte=200):
     def rhs(r, y):
         ur, ut, T, p = y
         rho = p / (R_AR * T)
-        c = stare_electrica(T, p, ur, ut, P)
+        c = electrical_state(T, p, ur, ut, P)
         jr, jt, Er = c["jr"], c["jt"], c["Er"]
-        # sistem liniar în derivatele (ur', ut', T', p')
-        # masa:    p'/p - T'/T + ur'/ur = -dlnA
-        # impuls r: rho ur ur' + p' = rho ut²/r + jt B
-        # impuls θ: ut' = -jr B/(rho ur) - ut/r
-        # energie: cp T' + ur ur' + ut ut' = jr Er/(rho ur)
+        # linear system in the derivatives (ur', ut', T', p')
+        # mass:       p'/p - T'/T + ur'/ur = -dlnA
+        # momentum r: rho ur ur' + p' = rho ut²/r + jt B
+        # momentum θ: ut' = -jr B/(rho ur) - ut/r
+        # energy:     cp T' + ur ur' + ut ut' = jr Er/(rho ur)
         dut = -jr * P.B / (rho * ur) - ut / r
         A = np.array([[1 / ur, 0.0, -1 / T, 1 / p],
                       [rho * ur, 0.0, 0.0, 1.0],
@@ -140,49 +140,49 @@ def ruleaza_disc(P: ParamDisc, n_puncte=200):
         dur, dT, dp = np.linalg.solve(A3, b)
         return [dur, dut, dT, dp]
 
-    def mach_unu(r, y):
+    def mach_one(r, y):
         ur, ut, T, p = y
         return ur / np.sqrt(G * R_AR * T) - 1.02
-    mach_unu.terminal = True
+    mach_one.terminal = True
 
     sol = solve_ivp(rhs, (P.r_in, P.r_out), [ur0, ut0, T_in, p_in], method="LSODA",
-                    events=mach_unu, max_step=(P.r_out - P.r_in) / n_puncte, rtol=1e-6, atol=1e-9)
+                    events=mach_one, max_step=(P.r_out - P.r_in) / n_points, rtol=1e-6, atol=1e-9)
     r = sol.t
     ur, ut, T, p = sol.y
     h0 = CP * T + 0.5 * (ur**2 + ut**2)
     T0_loc = h0 / CP
     M = np.sqrt(ur**2 + ut**2) / np.sqrt(G * R_AR * T)
     p0_loc = p * (T0_loc / T) ** (G / (G - 1))
-    el = [stare_electrica(T[i], p[i], ur[i], ut[i], P) for i in range(len(r))]
+    el = [electrical_state(T[i], p[i], ur[i], ut[i], P) for i in range(len(r))]
     pd = np.array([-e["jr"] * e["Er"] for e in el])
     P_el = mdot * (h0[0] - h0[-1])
     h0s_out = CP * P.T0 * (p0_loc[-1] / P.p0) ** ((G - 1) / G)
     eta_s = (h0[0] - h0[-1]) / (h0[0] - h0s_out) if h0[0] > h0s_out else np.nan
     return {
-        "ok_supersonic": sol.status == 0,
-        "r_final": float(r[-1]),
+        "stayed_supersonic": sol.status == 0,
+        "r_end": float(r[-1]),
         "mdot": mdot,
         "P_el_MW": P_el / 1e6,
         "EER": (h0[0] - h0[-1]) / h0[0],
         "eta_s": eta_s,
         "T0_out": float(T0_loc[-1]),
-        "PR_stagnare": P.p0 / p0_loc[-1],
+        "PR_stagnation": P.p0 / p0_loc[-1],
         "Te_max": max(e["Te"] for e in el),
-        "Te_mediu": float(np.mean([e["Te"] for e in el])),
-        "fractie_stabila": float(np.mean([e["stabil"] for e in el])),
+        "Te_mean": float(np.mean([e["Te"] for e in el])),
+        "stable_fraction": float(np.mean([e["stable"] for e in el])),
         "a_cs_min": float(min(e["a_cs"] for e in el)),
-        "beta_mediu": float(np.mean([e["beta"] for e in el])),
-        "tensiune_V": float(-np.trapezoid([e["Er"] for e in el], r)),
-        "profil": {"r": r, "jr": np.array([e["jr"] for e in el]), "jt": np.array([e["jt"] for e in el]),
-                   "h": h(r), "T": T, "Te": np.array([e["Te"] for e in el]), "M": M, "p": p,
-                   "sigma": np.array([e["sigma"] for e in el]), "beta": np.array([e["beta"] for e in el]),
-                   "a_cs": np.array([e["a_cs"] for e in el]), "putere": pd, "T0": T0_loc},
+        "beta_mean": float(np.mean([e["beta"] for e in el])),
+        "voltage_V": float(-np.trapezoid([e["Er"] for e in el], r)),
+        "profile": {"r": r, "jr": np.array([e["jr"] for e in el]), "jt": np.array([e["jt"] for e in el]),
+                    "h": h(r), "T": T, "Te": np.array([e["Te"] for e in el]), "M": M, "p": p,
+                    "sigma": np.array([e["sigma"] for e in el]), "beta": np.array([e["beta"] for e in el]),
+                    "a_cs": np.array([e["a_cs"] for e in el]), "power_density": pd, "T0": T0_loc},
     }
 
 
 if __name__ == "__main__":
     import time
     t = time.time()
-    r = ruleaza_disc(ParamDisc())
-    print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items() if k != "profil"})
-    print("timp", round(time.time() - t, 1), "s")
+    r = run_disc(ParamsDisc())
+    print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items() if k != "profile"})
+    print("time", round(time.time() - t, 1), "s")
