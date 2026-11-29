@@ -47,6 +47,13 @@ The model is built to the sizes that came out of the disc simulation: a ceramic 
 | <img src="viz/renders/07_inlet_swirl_vanes.png" alt="Close-up of the inlet: nosecone over the swirl vanes and the inner electrode ring with its busbar"> | <img src="viz/renders/08_section_at_anode.png" alt="Section through the rim: exhaust collector, tie rods, outer electrode and the edge of the upper coil"> |
 | The inlet. The 12 vanes under the nosecone set the swirl; the inner ring is the cathode. | The rim in section: exhaust collector, tie rods and the outer electrode. |
 
+What happens inside the channel, from the 1D model swept around the axis (`sims/c_disc_fsi/maps.py`).
+The gas enters at 2000 K and leaves at about 1100 K: the difference is the electricity. The gas itself
+stays cold (650-850 K) because it moves at Mach 2, while the electrons run at 5000-6000 K, and that
+gap is what lets a 2000 K gas conduct. These maps come from the 1D model, so they are not a CFD result.
+
+<p align="center"><img src="sims/c_disc_fsi/results/disc_maps_ideal.png" width="900" alt="Six colour maps of the disc seen from above: stagnation temperature falling from 2000 K to 1100 K, gas temperature, electron temperature near 6000 K, static pressure, Mach number around 2, and electric power density peaking at 130 MW per cubic metre in a ring near r = 0.85 m, with spiral current paths"></p>
+
 <p align="center"><img src="viz/disk_vortex_anim.gif" width="560" alt="Animation of the plasma spiralling outward through the disc"></p>
 
 ## What survived from the original sketch
