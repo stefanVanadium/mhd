@@ -18,6 +18,9 @@ WIDTH, HEIGHT = 3840, 2160
 
 # Part names in the STEP (viz/build_step_fusion.py) -> appearance names to try, first match wins.
 LOOKS = [
+    (("viewportglass", "glass"), ("Glass - Clear", "Glass - Light", "Glass")),
+    (("enclosure", "housing"), ("Paint - Metal Flake (Graphite)", "Paint - Enamel Glossy (Black)", "Aluminum - Anodized Glossy (Black)")),
+    (("plinth", "base"), ("Steel - Satin", "Paint - Enamel Matte (Gray)")),
     (("rebco", "cryostat"), ("Aluminum - Anodized Blue", "Anodized Blue", "Paint - Enamel Glossy (Blue)")),
     (("wcu", "cathode", "anode"), ("Tungsten", "Steel - Satin", "Steel - Brushed")),
     (("busbar", "copper"), ("Copper - Polished", "Copper - Satin", "Copper")),
